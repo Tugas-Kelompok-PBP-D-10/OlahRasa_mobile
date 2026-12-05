@@ -1,87 +1,198 @@
 import 'package:flutter/material.dart';
+import 'package:http/browser_client.dart';
 
-class InventoryPage extends StatelessWidget {
-  InventoryPage({super.key});
+import 'package:olahrasa_mobile/models/bahan.dart';
+import 'package:olahrasa_mobile/services/inventori_api.dart';
 
-  final List<BahanItem> bahans = [
-    BahanItem("Mango", 5),
-    BahanItem("Avocado", 3),
-    BahanItem("Strawberry", 10),
-  ];
+class InventoryPage extends StatefulWidget {
+  const InventoryPage({super.key});
 
   @override
+  State<StatefulWidget> createState() => _InventoryPageState();
+}
+
+class _InventoryPageState extends State<InventoryPage> {
+
+  late final BrowserClient _client;
+  late final InventoriApi api;
+  late Future<List<Bahan>> bahans;
+  
+  @override
+  void initState() {
+    super.initState();
+    _client = BrowserClient();
+    api = InventoriApi(client: _client);
+    try {
+      bahans = api.getBahans();
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> _reload() async {
+    final future = api.getBahans();
+    setState(() {
+      bahans = future;
+    });
+    try {
+      await future;
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+ @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          "Inventory",
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFFE0835A),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        children: [
+          const Text(
+            "Inventory",
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFE0835A),
+            ),
           ),
-        ),
-        Container(
-          padding: EdgeInsets.all(30),
-          alignment: Alignment.center,
-          child: SizedBox(
-            width: 350,
-            child: Card(
-              color: Color(0xFF2E6B5E),
-              child: Padding(
-                padding: EdgeInsetsGeometry.all(20),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 16),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Card(
+                  color: Colors.white,
+                  elevation: 3,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
                       children: [
-                        Container(
-                          width: 210,
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            "Ingredients", 
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold, 
-                              fontSize: 17,
-                              color: Colors.white,
-                            ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  "Ingredients",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Color(0xFF2E6B5E),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  "Stock",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Color(0xFF2E6B5E),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Container(
-                          width: 80,
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            "Stock", 
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold, 
-                              fontSize: 17,
-                              color: Colors.white,
-                            ),
+                        const Divider(height: 16),
+                        Expanded(
+                          child: FutureBuilder(
+                            future: bahans,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Color(0xFF2E6B5E),
+                                  ),
+                                );
+                              }
+
+                              if (snapshot.hasError) {
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Failed to load inventory. ${snapshot.error}',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        ElevatedButton.icon(
+                                          onPressed: _reload,
+                                          icon: const Icon(Icons.refresh),
+                                          label: const Text('Retry'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              final items = snapshot.data ?? const <Bahan>[];
+                              if (items.isEmpty) {
+                                return const Center(
+                                  child: Text(
+                                    'No bahan found',
+                                    style: TextStyle(color: Colors.grey),
+                                  ),
+                                );
+                              }
+
+                              return RefreshIndicator(
+                                onRefresh: _reload,
+                                color: const Color(0xFF2E6B5E),
+                                child: ListView.separated(
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  itemCount: items.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 8),
+                                  itemBuilder: (context, index) {
+                                    return BahanCard(items[index]);
+                                  },
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],
                     ),
-                    BahanCard(bahans[0]),
-                    BahanCard(bahans[1]),
-                    BahanCard(bahans[2]),
-                  ],
+                  ),
                 ),
               ),
-            )
-          )
-        ),
-        Text(
-          "Recipe Recommendation",
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFFE0835A),
+            ),
           ),
-        ),
-        Text("Coming Soon"),
-      ],
+          const SizedBox(height: 20),
+          const Text(
+            "Recipe Recommendation",
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFE0835A),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            "Coming Soon",
+            style: TextStyle(color: Colors.grey),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -94,31 +205,57 @@ class BahanItem {
 }
 
 class BahanCard extends StatelessWidget{
-  final BahanItem item;
+  final Bahan item;
   const BahanCard(this.item, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Card (
-          color: Colors.white,
-          child: Container(
-            width: 200,
-            padding: EdgeInsets.all(10),
-            child: Text(item.name, textAlign: TextAlign.center,),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F7F6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                item.name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ),
-        ),
-        Card (
-          color: Colors.white,
-          child: Container(
-            width: 70,
-            padding: EdgeInsets.all(10),
-            child: Text(item.stock.toString(), textAlign: TextAlign.center,),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F7F6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                item.stock.toString(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2E6B5E),
+                ),
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -72,7 +72,7 @@ class _InventoryPageState extends State<InventoryPage> {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text(
-                'Add Ingredient',
+                'Tambah Bahan',
                 style: TextStyle(
                   color: Color(0xFF2E6B5E),
                   fontWeight: FontWeight.bold,
@@ -95,12 +95,12 @@ class _InventoryPageState extends State<InventoryPage> {
                     TextFormField(
                       controller: nameController,
                       decoration: const InputDecoration(
-                        labelText: 'Ingredient Name',
+                        labelText: 'Nama bahan',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Nama tidak boleh kosong';
+                          return 'Nama bahan tidak boleh kosong';
                         }
                         return null;
                       },
@@ -110,7 +110,7 @@ class _InventoryPageState extends State<InventoryPage> {
                       controller: stockController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Stock',
+                        labelText: 'Stok',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -132,7 +132,7 @@ class _InventoryPageState extends State<InventoryPage> {
                   onPressed: isSubmitting
                       ? null
                       : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  child: const Text('Batal'),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -157,7 +157,7 @@ class _InventoryPageState extends State<InventoryPage> {
                             setDialogState(() => isSubmitting = false);
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Failed to add: $e')),
+                              SnackBar(content: Text('Gagal menambahkan bahan')),
                             );
                             formKey.currentState!.reset();
                           }
@@ -171,7 +171,7 @@ class _InventoryPageState extends State<InventoryPage> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Add'),
+                      : const Text('Tambah'),
                 ),
               ],
             );
@@ -191,7 +191,7 @@ class _InventoryPageState extends State<InventoryPage> {
       child: Column(
         children: [
           const Text(
-            "Inventory",
+            "Inventori",
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -223,7 +223,7 @@ class _InventoryPageState extends State<InventoryPage> {
                               Expanded(
                                 flex: 3,
                                 child: Text(
-                                  "Ingredients",
+                                  "Bahan",
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -235,7 +235,7 @@ class _InventoryPageState extends State<InventoryPage> {
                               Expanded(
                                 flex: 1,
                                 child: Text(
-                                  "Stock",
+                                  "Stok",
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -269,7 +269,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'Failed to load inventory. ${snapshot.error}',
+                                          'Gagal memuat inventori. ${snapshot.error}',
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
                                             color: Colors.redAccent,
@@ -279,7 +279,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                         ElevatedButton.icon(
                                           onPressed: _reload,
                                           icon: const Icon(Icons.refresh),
-                                          label: const Text('Retry'),
+                                          label: const Text('Muat ulang'),
                                         ),
                                       ],
                                     ),
@@ -291,7 +291,7 @@ class _InventoryPageState extends State<InventoryPage> {
                               if (items.isEmpty) {
                                 return const Center(
                                   child: Text(
-                                    'No bahan found',
+                                    'Tidak ada bahan dalam inventori.',
                                     style: TextStyle(color: Colors.grey),
                                   ),
                                 );
@@ -321,7 +321,7 @@ class _InventoryPageState extends State<InventoryPage> {
                           onPressed: _showAddBahanDialog,
                           iconSize: 45,
                           icon: const Icon(Icons.add_circle, color: Color(0xFF2E6B5E)),
-                          tooltip: 'Add Ingredient',
+                          tooltip: 'Tambah Bahan',
                         ),
                         ElevatedButton(
                           onPressed: () => {
@@ -344,7 +344,7 @@ class _InventoryPageState extends State<InventoryPage> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          child: Text(_isEditing ? 'Done' : 'Edit Inventori'),
+                          child: Text(_isEditing ? 'Selesai' : 'Edit Inventori'),
                         ),
                       ],
                     ),
@@ -355,7 +355,7 @@ class _InventoryPageState extends State<InventoryPage> {
           ),
           const SizedBox(height: 20),
           const Text(
-            "Recipe Recommendation",
+            "Rekomendasi Resep",
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,

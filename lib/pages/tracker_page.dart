@@ -4,6 +4,7 @@ import '../services/tracker_api.dart';
 import '../models/tracker_dashboard.dart';
 import '../widgets/tracker/weekly_activity_card.dart';
 import '../widgets/tracker/nutrition_progress_card.dart';
+import '../models/nutrition_target.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -25,6 +26,11 @@ class _TrackerPageState extends State<TrackerPage> {
 
   bool get _hasTarget => _savedProtein != null;
 
+  bool _isLoadingTarget = true;
+  bool _isSaving = false;
+  bool _isEditing = false;
+  String? _targetError;
+
  @override
 void dispose() {
   _client.close();
@@ -42,6 +48,41 @@ void dispose() {
     if (n < 1 || n > 10000) return 'Harus antara 1 - 10.000';
     return null;
   }
+
+
+Future<void> _loadNutritionTarget() async {
+  setState(() {
+    _isLoadingTarget = true;
+    _targetError = null;
+  });
+
+  try {
+    final NutritionTarget? target =
+        await _api.fetchNutritionTarget();
+
+    if (!mounted) return;
+
+    setState(() {
+      _savedProtein = target?.proteinG;
+      _savedCarbs = target?.carbsG;
+      _savedFat = target?.fatG;
+      _isEditing = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      _targetError = e.toString();
+    });
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoadingTarget = false;
+      });
+    }
+  }
+}
+
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
@@ -248,11 +289,11 @@ Widget _buildDashboard() {
         Text('Nutrition Target', style: text.titleLarge),
         const SizedBox(height: 8),
         Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: _hasTarget ? _buildSaved(context) : _buildForm(),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: _buildNutritionTarget(),
         ),
+      ),
         const SizedBox(height: 24),
 
         // ---------- Coming soon ----------
@@ -271,6 +312,34 @@ Widget _buildDashboard() {
       ],
     );
   }
+
+
+Widget _buildNutritionTarget() {
+  if (_isLoadingTarget) {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  if (_targetError != null) {
+    return Column(
+      children: [
+        Text(_targetError!),
+        TextButton(
+          onPressed: _loadNutritionTarget,
+          child: const Text('Coba Lagi'),
+        ),
+      ],
+    );
+  }
+
+  if (_hasTarget && !_isEditing) {
+    return _buildSaved(context);
+  }
+
+  return _buildForm();
+}
+
 
   Widget _buildForm() {
     return Form(
@@ -337,6 +406,8 @@ Widget _buildDashboard() {
   }
 
   @override
+
+@override
 void initState() {
   super.initState();
 
@@ -346,7 +417,10 @@ void initState() {
   _api = TrackerApi(client: _client);
 
   _dashboardFuture = _api.fetchDashboard();
+
+  _loadNutritionTarget();
 }
+
 
 }
 

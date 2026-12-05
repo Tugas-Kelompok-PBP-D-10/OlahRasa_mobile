@@ -3,6 +3,7 @@ import 'package:http/browser_client.dart';
 import '../services/tracker_api.dart';
 import '../models/tracker_dashboard.dart';
 import '../widgets/tracker/weekly_activity_card.dart';
+import '../widgets/tracker/nutrition_progress_card.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -218,6 +219,12 @@ Widget _buildDashboard() {
           WeeklyActivityCard(
             week: dashboard.week,
           ),
+
+          const SizedBox(height: 24),
+
+        NutritionProgressCard(
+          nutrients: dashboard.nutrients,
+        ),
         ],
       );
     },
@@ -251,11 +258,6 @@ Widget _buildDashboard() {
         // ---------- Coming soon ----------
         Text('Segera Hadir', style: text.titleLarge),
         const SizedBox(height: 8),
-        const _ComingSoonTile(
-          icon: Icons.bar_chart,
-          title: 'Nutrition Progress',
-          subtitle: 'Progres protein, carbs, dan fat terhadap targetmu.',
-        ),
         const _ComingSoonTile(
           icon: Icons.history,
           title: 'Cooking History',

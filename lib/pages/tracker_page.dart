@@ -5,6 +5,8 @@ import '../models/tracker_dashboard.dart';
 import '../widgets/tracker/weekly_activity_card.dart';
 import '../widgets/tracker/nutrition_progress_card.dart';
 import '../models/nutrition_target.dart';
+import '../models/cooking_history.dart';
+import '../widgets/tracker/cooking_history_card.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -21,6 +23,7 @@ class _TrackerPageState extends State<TrackerPage> {
   late final BrowserClient _client;
   late final TrackerApi _api;
   late Future<TrackerDashboard> _dashboardFuture;
+  late Future<List<CookingHistory>> _historyFuture;
 
   int? _savedProtein, _savedCarbs, _savedFat;
 
@@ -172,6 +175,51 @@ Future<void> _loadNutritionTarget() async {
 }
 
 
+Widget _buildCookingHistory() {
+  return FutureBuilder<List<CookingHistory>>(
+    future: _historyFuture,
+
+    builder: (context, snapshot) {
+
+      // LOADING
+      if (snapshot.connectionState ==
+          ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      // ERROR
+      if (snapshot.hasError) {
+        return Column(
+          children: [
+            const Text(
+              'Gagal memuat riwayat memasak',
+            ),
+
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _historyFuture = _api.fetchHistory();
+                });
+              },
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        );
+      }
+
+      // DATA
+      final history = snapshot.data ?? [];
+
+      return CookingHistoryCard(
+        history: history,
+      );
+    },
+  );
+}
+
+
 Widget _buildCookingStreak(CookingStreak streak) {
   return Card(
     child: Padding(
@@ -296,14 +344,14 @@ Widget _buildDashboard() {
       ),
         const SizedBox(height: 24),
 
-        // ---------- Coming soon ----------
+       _buildCookingHistory(),
+
+        const SizedBox(height: 24),
+
         Text('Segera Hadir', style: text.titleLarge),
+
         const SizedBox(height: 8),
-        const _ComingSoonTile(
-          icon: Icons.history,
-          title: 'Cooking History',
-          subtitle: 'Riwayat resep yang sudah kamu masak.',
-        ),
+
         const _ComingSoonTile(
           icon: Icons.emoji_events,
           title: 'Achievements',
@@ -408,6 +456,7 @@ Widget _buildNutritionTarget() {
   @override
 
 @override
+@override
 void initState() {
   super.initState();
 
@@ -417,6 +466,8 @@ void initState() {
   _api = TrackerApi(client: _client);
 
   _dashboardFuture = _api.fetchDashboard();
+
+  _historyFuture = _api.fetchHistory();
 
   _loadNutritionTarget();
 }

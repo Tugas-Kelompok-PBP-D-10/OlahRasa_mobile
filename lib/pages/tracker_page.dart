@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/browser_client.dart';
 import '../services/tracker_api.dart';
 import '../models/tracker_dashboard.dart';
+import '../widgets/tracker/weekly_activity_card.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -128,6 +129,45 @@ void dispose() {
   );
 }
 
+
+Widget _buildCookingStreak(CookingStreak streak) {
+  return Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.local_fire_department,
+            color: Colors.orange,
+            size: 48,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Cooking Streak'),
+                Text(
+                  '${streak.current} hari',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'Longest streak: ${streak.longest} hari',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+
+
 Widget _buildDashboard() {
   return FutureBuilder<TrackerDashboard>(
     future: _dashboardFuture,
@@ -168,44 +208,22 @@ Widget _buildDashboard() {
       // DATA
       final dashboard = snapshot.data!;
 
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.local_fire_department,
-                color: Colors.orange,
-                size: 48,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    const Text('Cooking Streak'),
-                    Text(
-                      '${dashboard.streak.current} hari',
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Longest streak: '
-                      '${dashboard.streak.longest} hari',
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildCookingStreak(dashboard.streak),
+
+          const SizedBox(height: 16),
+
+          WeeklyActivityCard(
+            week: dashboard.week,
           ),
-        ),
+        ],
       );
     },
   );
 }
+
 
   @override
   Widget build(BuildContext context) {
@@ -233,11 +251,6 @@ Widget _buildDashboard() {
         // ---------- Coming soon ----------
         Text('Segera Hadir', style: text.titleLarge),
         const SizedBox(height: 8),
-        const _ComingSoonTile(
-          icon: Icons.calendar_month,
-          title: 'Weekly Cooking Activity',
-          subtitle: 'Aktivitas memasak Senin sampai Minggu.',
-        ),
         const _ComingSoonTile(
           icon: Icons.bar_chart,
           title: 'Nutrition Progress',

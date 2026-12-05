@@ -7,6 +7,7 @@ import '../widgets/tracker/nutrition_progress_card.dart';
 import '../models/nutrition_target.dart';
 import '../models/cooking_history.dart';
 import '../widgets/tracker/cooking_history_card.dart';
+import '../widgets/tracker/achievement_card.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -298,68 +299,76 @@ Widget _buildDashboard() {
       // DATA
       final dashboard = snapshot.data!;
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildCookingStreak(dashboard.streak),
+     
 
-          const SizedBox(height: 16),
+return Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    _buildCookingStreak(dashboard.streak),
 
-          WeeklyActivityCard(
-            week: dashboard.week,
-          ),
+    const SizedBox(height: 16),
 
-          const SizedBox(height: 24),
+    WeeklyActivityCard(
+      week: dashboard.week,
+    ),
 
-        NutritionProgressCard(
-          nutrients: dashboard.nutrients,
-        ),
-        ],
-      );
+    const SizedBox(height: 24),
+
+    NutritionProgressCard(
+      nutrients: dashboard.nutrients,
+    ),
+
+    const SizedBox(height: 24),
+
+    // NUTRITION TARGET
+    Text(
+      'Nutrition Target',
+      style: Theme.of(context).textTheme.titleLarge,
+    ),
+
+    const SizedBox(height: 8),
+
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: _buildNutritionTarget(),
+      ),
+    ),
+
+    const SizedBox(height: 24),
+
+    // ACHIEVEMENTS
+    AchievementCard(
+      badges: dashboard.badges,
+      badgesEarned: dashboard.badgesEarned,
+    ),
+  ],
+);
+
     },
   );
 }
 
 
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _buildGreeting(),
-        const SizedBox(height: 24),
+ 
+@override
+Widget build(BuildContext context) {
+  return ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      _buildGreeting(),
 
-        _buildDashboard(),
-        const SizedBox(height: 24),
+      const SizedBox(height: 24),
 
-        // ---------- Input Nutrition Target ----------
-        Text('Nutrition Target', style: text.titleLarge),
-        const SizedBox(height: 8),
-        Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: _buildNutritionTarget(),
-        ),
-      ),
-        const SizedBox(height: 24),
+      _buildDashboard(),
 
-       _buildCookingHistory(),
+      const SizedBox(height: 24),
 
-        const SizedBox(height: 24),
+      _buildCookingHistory(),
+    ],
+  );
+}
 
-        Text('Segera Hadir', style: text.titleLarge),
-
-        const SizedBox(height: 8),
-
-        const _ComingSoonTile(
-          icon: Icons.emoji_events,
-          title: 'Achievements',
-          subtitle: 'Badge dari streak dan total aktivitas memasak.',
-        ),
-      ],
-    );
-  }
 
 
 Widget _buildNutritionTarget() {

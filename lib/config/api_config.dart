@@ -17,5 +17,5 @@ class ApiConfig {
 
 // Inventori
   static const String inventori = 
-      '$baseUrl/api-inventori/v1/inventori';
+      '$baseUrl/api-inventori/v1/inventori/';
 }

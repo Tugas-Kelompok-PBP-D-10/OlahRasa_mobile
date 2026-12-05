@@ -16,6 +16,7 @@ class _InventoryPageState extends State<InventoryPage> {
   late final BrowserClient _client;
   late final InventoriApi api;
   late Future<List<Bahan>> bahans;
+  bool _isEditing = false;
   
   @override
   void initState() {
@@ -39,6 +40,148 @@ class _InventoryPageState extends State<InventoryPage> {
     } catch (e) {
       debugPrint(e.toString());
     }
+  }
+
+  Future<void> _deleteBahan(String id) async {
+    try {
+      await api.deleteBahan(id);
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Bahan berhasil dihapus.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menghapus bahan.')),
+      );
+    }
+  }
+
+  Future<void> _showAddBahanDialog() async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final stockController = TextEditingController();
+    bool isSubmitting = false;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: !isSubmitting,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text(
+                'Add Ingredient',
+                style: TextStyle(
+                  color: Color(0xFF2E6B5E),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(
+                        style: TextStyle(
+                          color: Color(0xFF5F7570),
+                        ),
+                        'Harap masukkan nama bahan dalam bahasa Inggris.'
+                        )
+                    ),
+                    TextFormField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Ingredient Name',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Nama tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: stockController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Stock',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Stok tidak boleh kosong';
+                        }
+                        final parsed = int.tryParse(value.trim());
+                        if (parsed == null || parsed <= 0) {
+                          return 'Stok minimal 1';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E6B5E),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+
+                          setDialogState(() => isSubmitting = true);
+                          try {
+                            await api.addBahan(
+                              nameController.text.trim(),
+                              int.parse(stockController.text.trim()),
+                            );
+                            if (!dialogContext.mounted) return;
+                            Navigator.of(dialogContext).pop();
+                            _reload(); // Refresh the inventory list
+                          } catch (e) {
+                            setDialogState(() => isSubmitting = false);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Failed to add: $e')),
+                            );
+                            formKey.currentState!.reset();
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Add'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    nameController.dispose();
+    stockController.dispose();
   }
 
  @override
@@ -163,12 +306,45 @@ class _InventoryPageState extends State<InventoryPage> {
                                   separatorBuilder: (_, _) =>
                                       const SizedBox(height: 8),
                                   itemBuilder: (context, index) {
-                                    return BahanCard(items[index]);
+                                    return BahanCard(
+                                      items[index],
+                                      isEditing: _isEditing,
+                                      onDelete: () => _deleteBahan(items[index].id!),
+                                    );
                                   },
                                 ),
                               );
                             },
                           ),
+                        ),
+                        IconButton(
+                          onPressed: _showAddBahanDialog,
+                          iconSize: 45,
+                          icon: const Icon(Icons.add_circle, color: Color(0xFF2E6B5E)),
+                          tooltip: 'Add Ingredient',
+                        ),
+                        ElevatedButton(
+                          onPressed: () => {
+                            setState(() {
+                              _isEditing = !_isEditing;
+                            })
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isEditing 
+                              ? const Color(0xFFE0835A)
+                              : const Color(0xFF2E6B5E),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            elevation: 0,
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: Text(_isEditing ? 'Done' : 'Edit Inventori'),
                         ),
                       ],
                     ),
@@ -197,16 +373,17 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 }
 
-class BahanItem {
-  final String name;
-  final int stock;
-
-  BahanItem(this.name, this.stock);
-}
-
 class BahanCard extends StatelessWidget{
   final Bahan item;
-  const BahanCard(this.item, {super.key});
+  final bool isEditing;
+  final VoidCallback? onDelete;
+  
+  const BahanCard(
+    this.item, {
+      super.key,
+      this.isEditing = false,
+      this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +431,16 @@ class BahanCard extends StatelessWidget{
               ),
             ),
           ),
+          if (isEditing) ...[
+            const SizedBox(width: 6),
+            IconButton(
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              tooltip: 'Hapus ${item.name}',
+              constraints: const BoxConstraints(),
+              padding: const EdgeInsets.all(6),
+            ),
+          ],
         ],
       ),
     );

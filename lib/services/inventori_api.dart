@@ -66,4 +66,25 @@ class InventoriApi {
       throw Exception('Gagal menghapus bahan.');
     }
   }
+
+  Future<void> updateBahan(String id, String name, int stock) async {
+    final String url = ApiConfig.inventori;
+    final Bahan bahan = Bahan(name: name, stock: stock);
+    final response = await http.patch(
+      Uri.parse('$url$id/'),
+      headers: {
+        'Authorization': 'Token dc3df05be702af34599cc7dea02cb9671c39a06a',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode(bahan)
+    );
+
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw Exception('Pastikan Anda sudah login.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('Gagal menyimpan perubahan.');
+    }
+  }
 }

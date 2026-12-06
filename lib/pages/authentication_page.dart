@@ -1,28 +1,191 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
 
-class AuthenticationPage extends StatelessWidget {
+import '../services/auth_api.dart';
+import '../theme/app_theme.dart';
+
+enum _AuthScreen { login, register, profile }
+
+class AuthenticationPage extends StatefulWidget {
   const AuthenticationPage({super.key});
 
   @override
+  State<AuthenticationPage> createState() =>
+      _AuthenticationPageState();
+}
+
+class _AuthenticationPageState extends State<AuthenticationPage> {
+  _AuthScreen _screen = _AuthScreen.login;
+  bool _checkingSession = true;
+  bool _sessionCheckStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_sessionCheckStarted) {
+      _sessionCheckStarted = true;
+      _restoreSession();
+    }
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final api = AuthApi(
+        request: context.read<CookieRequest>(),
+      );
+
+      await api.getProfile();
+
+      if (!mounted) return;
+
+      setState(() {
+        _screen = _AuthScreen.profile;
+        _checkingSession = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _screen = _AuthScreen.login;
+        _checkingSession = false;
+      });
+    }
+  }
+
+  void _showLogin() {
+    setState(() {
+      _screen = _AuthScreen.login;
+    });
+  }
+
+  void _showRegister() {
+    setState(() {
+      _screen = _AuthScreen.register;
+    });
+  }
+
+  void _showProfile() {
+    setState(() {
+      _screen = _AuthScreen.profile;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
-      length: 3,
-      child: Column(
+    if (_checkingSession) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.green,
+        ),
+      );
+    }
+
+    switch (_screen) {
+      case _AuthScreen.login:
+        return _LoginTab(
+          onLoggedIn: _showProfile,
+          onOpenRegister: _showRegister,
+        );
+
+      case _AuthScreen.register:
+        return _RegisterTab(
+          onRegistered: _showLogin,
+          onOpenLogin: _showLogin,
+        );
+
+      case _AuthScreen.profile:
+        return _ProfileTab(
+          onLoggedOut: _showLogin,
+          onOpenLogin: _showLogin,
+        );
+    }
+  }
+}
+
+InputDecoration _authInput(
+  String label, {
+  String? hint,
+  IconData? icon,
+  Widget? suffixIcon,
+}) {
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    prefixIcon: icon == null ? null : Icon(icon),
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: const Color(0xFFF1F4F8),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(
+        color: Color(0xFFD9E4DF),
+      ),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(
+        color: AppColors.green,
+        width: 2,
+      ),
+    ),
+  );
+}
+
+class _AuthHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _AuthHeader({
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.green,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
         children: [
-          TabBar(
-            tabs: [
-              Tab(text: 'Login'),
-              Tab(text: 'Register'),
-              Tab(text: 'Profile'),
-            ],
+          const CircleAvatar(
+            radius: 31,
+            backgroundColor: AppColors.yellow,
+            child: Icon(
+              Icons.restaurant_menu,
+              size: 32,
+              color: AppColors.green,
+            ),
           ),
+          const SizedBox(width: 16),
           Expanded(
-            child: TabBarView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _LoginTab(),
-                _RegisterTab(),
-                _ProfileTab(),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                  ),
+                ),
               ],
             ),
           ),
@@ -32,163 +195,861 @@ class AuthenticationPage extends StatelessWidget {
   }
 }
 
-class _LoginTab extends StatelessWidget {
-  const _LoginTab();
+class _AuthCard extends StatelessWidget {
+  final Widget child;
+
+  const _AuthCard({
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthError extends StatelessWidget {
+  final String message;
+
+  const _AuthError(this.message);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Text(
+        message,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.error,
+          fontSize: 13,
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginTab extends StatefulWidget {
+  final VoidCallback onLoggedIn;
+  final VoidCallback onOpenRegister;
+
+  const _LoginTab({
+    required this.onLoggedIn,
+    required this.onOpenRegister,
+  });
+
+  @override
+  State<_LoginTab> createState() => _LoginTabState();
+}
+
+class _LoginTabState extends State<_LoginTab> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _username = TextEditingController();
+  final _password = TextEditingController();
+
+  bool _loading = false;
+  bool _showPassword = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitLogin() async {
+    if (_loading) return;
+
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final api = AuthApi(
+        request: context.read<CookieRequest>(),
+      );
+
+      await api.login(
+        username: _username.text.trim(),
+        password: _password.text,
+      );
+
+      await api.getProfile();
+
+      if (!mounted) return;
+
+      _password.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login berhasil!'),
+        ),
+      );
+
+      widget.onLoggedIn();
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: [
-        const Icon(Icons.restaurant_menu,
-            size: 70, color: Colors.green),
-        const SizedBox(height: 16),
-        const Text(
-          'Selamat Datang di OlahRasa',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 22, fontWeight: FontWeight.bold),
+        const _AuthHeader(
+          title: 'Welcome To OlahRasa',
+          subtitle: 'Track what you eat, feel what you gain.',
         ),
-        const SizedBox(height: 24),
-        const TextField(
-          decoration: InputDecoration(
-            labelText: 'Username',
-            border: OutlineInputBorder(),
+        const SizedBox(height: 16),
+
+        _AuthCard(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LOG IN',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(
+                        color: AppColors.green,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 20),
+
+                TextFormField(
+                  controller: _username,
+                  textInputAction: TextInputAction.next,
+                  decoration: _authInput(
+                    'USERNAME',
+                    hint: 'Masukkan username',
+                    icon: Icons.person_outline,
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return 'Username wajib diisi';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _password,
+                  obscureText: !_showPassword,
+                  decoration: _authInput(
+                    'PASSWORD',
+                    hint: 'Masukkan password',
+                    icon: Icons.lock_outline,
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword
+                          ? 'Sembunyikan password'
+                          : 'Lihat password',
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _showPassword = !_showPassword;
+                        });
+                      },
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Password wajib diisi';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed:
+                        _loading ? null : _submitLogin,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.orange,
+                      minimumSize:
+                          const Size.fromHeight(52),
+                    ),
+                    child: _loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('LOG IN'),
+                  ),
+                ),
+
+                if (_error != null)
+                  _AuthError(_error!),
+
+                const SizedBox(height: 16),
+
+                Center(
+                  child: Wrap(
+                    crossAxisAlignment:
+                        WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        "Don't have an account? ",
+                      ),
+                      TextButton(
+                        onPressed: widget.onOpenRegister,
+                        child: const Text('SIGN UP'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        const TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-            labelText: 'Password',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 20),
-        const FilledButton(
-          onPressed: null,
-          child: Text('Login'),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.account_circle),
-          label: const Text('Login dengan Google'),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Preview CP1 - autentikasi belum terintegrasi.',
-          textAlign: TextAlign.center,
         ),
       ],
     );
   }
 }
 
-class _RegisterTab extends StatelessWidget {
-  const _RegisterTab();
+class _RegisterTab extends StatefulWidget {
+  final VoidCallback onRegistered;
+  final VoidCallback onOpenLogin;
+
+  const _RegisterTab({
+    required this.onRegistered,
+    required this.onOpenLogin,
+  });
+
+  @override
+  State<_RegisterTab> createState() =>
+      _RegisterTabState();
+}
+
+class _RegisterTabState extends State<_RegisterTab> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _username = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
+
+  bool _loading = false;
+  bool _showPassword = false;
+  bool _showConfirmPassword = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _username.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitRegister() async {
+    if (_loading) return;
+
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final api = AuthApi(
+        request: context.read<CookieRequest>(),
+      );
+
+      await api.register(
+        username: _username.text.trim(),
+        email: _email.text.trim(),
+        password: _password.text,
+        confirmPassword: _confirmPassword.text,
+      );
+
+      if (!mounted) return;
+
+      _password.clear();
+      _confirmPassword.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Registrasi berhasil. Silakan login.',
+          ),
+        ),
+      );
+
+      widget.onRegistered();
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(20),
-      children: const [
-        Text(
-          'Buat Akun OlahRasa',
-          style: TextStyle(
-              fontSize: 22, fontWeight: FontWeight.bold),
+      padding: const EdgeInsets.all(16),
+      children: [
+        const _AuthHeader(
+          title: 'Buat Akun OlahRasa',
+          subtitle:
+              'Start your diet journey with OlahRasa.',
         ),
-        SizedBox(height: 24),
-        TextField(
-          decoration: InputDecoration(
-            labelText: 'Username',
-            border: OutlineInputBorder(),
+        const SizedBox(height: 16),
+
+        _AuthCard(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SIGN UP',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(
+                        color: AppColors.green,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 20),
+
+                TextFormField(
+                  controller: _username,
+                  textInputAction: TextInputAction.next,
+                  decoration: _authInput(
+                    'NAME',
+                    hint: 'Masukkan username',
+                    icon: Icons.person_outline,
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return 'Username wajib diisi';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _email,
+                  keyboardType:
+                      TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  decoration: _authInput(
+                    'EMAIL',
+                    hint: 'Masukkan email',
+                    icon: Icons.email_outlined,
+                  ),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+
+                    if (email.isEmpty) {
+                      return 'Email wajib diisi';
+                    }
+
+                    if (!RegExp(
+                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                    ).hasMatch(email)) {
+                      return 'Format email tidak valid';
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _password,
+                  obscureText: !_showPassword,
+                  decoration: _authInput(
+                    'PASSWORD',
+                    hint: 'Masukkan password',
+                    icon: Icons.lock_outline,
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword
+                          ? 'Sembunyikan password'
+                          : 'Lihat password',
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _showPassword = !_showPassword;
+                        });
+                      },
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Password wajib diisi';
+                    }
+
+                    if (value.length < 8) {
+                      return 'Password minimal 8 karakter';
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                TextFormField(
+                  controller: _confirmPassword,
+                  obscureText: !_showConfirmPassword,
+                  decoration: _authInput(
+                    'RE-TYPE PASSWORD',
+                    hint: 'Konfirmasi password',
+                    icon: Icons.lock_reset,
+                    suffixIcon: IconButton(
+                      tooltip: _showConfirmPassword
+                          ? 'Sembunyikan konfirmasi password'
+                          : 'Lihat konfirmasi password',
+                      icon: Icon(
+                        _showConfirmPassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _showConfirmPassword =
+                              !_showConfirmPassword;
+                        });
+                      },
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Konfirmasi password wajib diisi';
+                    }
+
+                    if (value != _password.text) {
+                      return 'Password tidak cocok';
+                    }
+
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed:
+                        _loading ? null : _submitRegister,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.orange,
+                      minimumSize:
+                          const Size.fromHeight(52),
+                    ),
+                    child: _loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('SIGN UP'),
+                  ),
+                ),
+
+                if (_error != null)
+                  _AuthError(_error!),
+
+                const SizedBox(height: 16),
+
+                Center(
+                  child: Wrap(
+                    crossAxisAlignment:
+                        WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        'Already have an account? ',
+                      ),
+                      TextButton(
+                        onPressed: widget.onOpenLogin,
+                        child: const Text('LOG IN'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        SizedBox(height: 16),
-        TextField(
-          decoration: InputDecoration(
-            labelText: 'Email',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        SizedBox(height: 16),
-        TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-            labelText: 'Password',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        SizedBox(height: 16),
-        TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-            labelText: 'Konfirmasi Password',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        SizedBox(height: 20),
-        FilledButton(
-          onPressed: null,
-          child: Text('Register'),
-        ),
-        SizedBox(height: 12),
-        Text('Preview CP1 - registrasi belum terintegrasi.'),
       ],
     );
   }
 }
 
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab();
+class _ProfileTab extends StatefulWidget {
+  final VoidCallback onLoggedOut;
+  final VoidCallback onOpenLogin;
+
+  const _ProfileTab({
+    required this.onLoggedOut,
+    required this.onOpenLogin,
+  });
+
+  @override
+  State<_ProfileTab> createState() =>
+      _ProfileTabState();
+}
+
+class _ProfileTabState extends State<_ProfileTab> {
+  late Future<Map<String, dynamic>> _profileFuture;
+
+  bool _loggingOut = false;
+  String? _logoutError;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _profileFuture = AuthApi(
+      request: context.read<CookieRequest>(),
+    ).getProfile();
+  }
+
+  void _refreshProfile() {
+    setState(() {
+      _profileFuture = AuthApi(
+        request: context.read<CookieRequest>(),
+      ).getProfile();
+    });
+  }
+
+  Future<void> _submitLogout() async {
+    if (_loggingOut) return;
+
+    setState(() {
+      _loggingOut = true;
+      _logoutError = null;
+    });
+
+    try {
+      final api = AuthApi(
+        request: context.read<CookieRequest>(),
+      );
+
+      await api.logout();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Logout berhasil'),
+        ),
+      );
+
+      widget.onLoggedOut();
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _logoutError = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loggingOut = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: const [
-        Center(
-          child: CircleAvatar(
-            radius: 45,
-            child: Icon(Icons.person, size: 55),
-          ),
-        ),
-        SizedBox(height: 20),
-        Center(
-          child: Text(
-            'Profil Pengguna',
-            style: TextStyle(
-                fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-        ),
-        SizedBox(height: 24),
-        ListTile(
-          leading: Icon(Icons.person_outline),
-          title: Text('Username'),
-          subtitle: Text('Belum login'),
-        ),
-        ListTile(
-          leading: Icon(Icons.email_outlined),
-          title: Text('Email'),
-          subtitle: Text('Belum tersedia'),
-        ),
-        ListTile(
-          leading: Icon(Icons.link),
-          title: Text('Google Account'),
-          subtitle: Text('Belum terhubung'),
-        ),
-        SizedBox(height: 20),
-        FilledButton(
-          onPressed: null,
-          child: Text('Logout'),
-        ),
-        SizedBox(height: 12),
-        Text(
-          'Preview CP1 - data profil belum terintegrasi.',
-          textAlign: TextAlign.center,
-        ),
-      ],
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _profileFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.green,
+            ),
+          );
+        }
+
+        if (snapshot.hasError || !snapshot.hasData) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.lock_outline,
+                    size: 54,
+                    color: AppColors.green,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Belum bisa menampilkan profil.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Silakan login terlebih dahulu '
+                    'atau periksa koneksi ke server.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: _refreshProfile,
+                    child: const Text('Coba Lagi'),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenLogin,
+                    child: const Text('Ke Login'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final profile = snapshot.data!;
+
+        final username =
+            (profile['username'] ?? '').toString();
+
+        final email =
+            (profile['email'] ?? '').toString();
+
+        final initial = username.isEmpty
+            ? '?'
+            : username[0].toUpperCase();
+
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: AppColors.green,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 36,
+                    backgroundColor: AppColors.yellow,
+                    child: Text(
+                      initial,
+                      style: const TextStyle(
+                        color: AppColors.green,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'My Profile',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Welcome back, $username!',
+                          style: const TextStyle(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            _AuthCard(
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Account Information',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  ListTile(
+                    leading: const Icon(
+                      Icons.person_outline,
+                    ),
+                    title: const Text('Username'),
+                    subtitle: Text(username),
+                  ),
+
+                  ListTile(
+                    leading: const Icon(
+                      Icons.email_outlined,
+                    ),
+                    title: const Text('Email'),
+                    subtitle: Text(
+                      email.isEmpty
+                          ? 'Belum diisi'
+                          : email,
+                    ),
+                  ),
+
+                  ListTile(
+                    leading: const Icon(
+                      Icons.verified_outlined,
+                    ),
+                    title: const Text('Email Status'),
+                    subtitle: Text(
+                      profile['email_verified'] == true
+                          ? 'Verified'
+                          : 'Belum diverifikasi',
+                    ),
+                  ),
+
+                  ListTile(
+                    leading: const Icon(Icons.link),
+                    title: const Text('Google Account'),
+                    subtitle: Text(
+                      profile['google_connected'] == true
+                          ? 'Connected'
+                          : 'Not Connected',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            _AuthCard(
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Account Settings',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.green,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Keluar dari akun OlahRasa '
+                    'pada perangkat ini.',
+                  ),
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed:
+                          _loggingOut ? null : _submitLogout,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.orange,
+                        minimumSize:
+                            const Size.fromHeight(52),
+                      ),
+                      icon: const Icon(Icons.logout),
+                      label: Text(
+                        _loggingOut
+                            ? 'Memproses...'
+                            : 'Logout',
+                      ),
+                    ),
+                  ),
+
+                  if (_logoutError != null)
+                    _AuthError(_logoutError!),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

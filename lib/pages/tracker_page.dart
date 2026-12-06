@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:http/browser_client.dart';
+import '../services/tracker_api.dart';
+import '../models/tracker_dashboard.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -12,18 +15,24 @@ class _TrackerPageState extends State<TrackerPage> {
   final _protein = TextEditingController();
   final _carbs = TextEditingController();
   final _fat = TextEditingController();
+  late final BrowserClient _client;
+  late final TrackerApi _api;
+  late Future<TrackerDashboard> _dashboardFuture;
 
   int? _savedProtein, _savedCarbs, _savedFat;
 
   bool get _hasTarget => _savedProtein != null;
 
-  @override
-  void dispose() {
-    _protein.dispose();
-    _carbs.dispose();
-    _fat.dispose();
-    super.dispose();
-  }
+ @override
+void dispose() {
+  _client.close();
+
+  _protein.dispose();
+  _carbs.dispose();
+  _fat.dispose();
+
+  super.dispose();
+}
 
   String? _validate(String? v) {
     final n = int.tryParse((v ?? '').trim());
@@ -79,17 +88,136 @@ class _TrackerPageState extends State<TrackerPage> {
         ),
       );
 
+
+  Widget _buildGreeting() {
+  return const Row(
+    children: [
+      CircleAvatar(
+        radius: 42,
+        backgroundColor: Color(0xFFE5E5E5),
+        child: Icon(
+          Icons.person,
+          size: 40,
+          color: Colors.grey,
+        ),
+      ),
+      SizedBox(width: 16),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hi, User!',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE87949),
+              ),
+            ),
+            Text(
+              'Lets see your weekly progress',
+              style: TextStyle(
+                fontSize: 13,
+                color: Color(0xFFE87949),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _buildDashboard() {
+  return FutureBuilder<TrackerDashboard>(
+    future: _dashboardFuture,
+    builder: (context, snapshot) {
+      // LOADING
+      if (snapshot.connectionState ==
+          ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      // ERROR
+      if (snapshot.hasError) {
+        return Column(
+          children: [
+            Text('Error: ${snapshot.error}'),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _dashboardFuture =
+                      _api.fetchDashboard();
+                });
+              },
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        );
+      }
+
+      // EMPTY
+      if (!snapshot.hasData) {
+        return const Center(
+          child: Text('Tidak ada data'),
+        );
+      }
+
+      // DATA
+      final dashboard = snapshot.data!;
+
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.local_fire_department,
+                color: Colors.orange,
+                size: 48,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    const Text('Cooking Streak'),
+                    Text(
+                      '${dashboard.streak.current} hari',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Longest streak: '
+                      '${dashboard.streak.longest} hari',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Tracker', style: text.headlineSmall),
-        const SizedBox(height: 4),
-        Text('Pantau aktivitas memasak dan nutrisimu.',
-            style: text.bodyMedium),
-        const SizedBox(height: 20),
+        _buildGreeting(),
+        const SizedBox(height: 24),
+
+        _buildDashboard(),
+        const SizedBox(height: 24),
 
         // ---------- Input Nutrition Target ----------
         Text('Nutrition Target', style: text.titleLarge),
@@ -105,11 +233,6 @@ class _TrackerPageState extends State<TrackerPage> {
         // ---------- Coming soon ----------
         Text('Segera Hadir', style: text.titleLarge),
         const SizedBox(height: 8),
-        const _ComingSoonTile(
-          icon: Icons.local_fire_department,
-          title: 'Cooking Streak',
-          subtitle: 'Current dan longest streak memasak.',
-        ),
         const _ComingSoonTile(
           icon: Icons.calendar_month,
           title: 'Weekly Cooking Activity',
@@ -197,6 +320,19 @@ class _TrackerPageState extends State<TrackerPage> {
       ],
     );
   }
+
+  @override
+void initState() {
+  super.initState();
+
+  _client = BrowserClient()
+    ..withCredentials = true;
+
+  _api = TrackerApi(client: _client);
+
+  _dashboardFuture = _api.fetchDashboard();
+}
+
 }
 
 class _ComingSoonTile extends StatelessWidget {

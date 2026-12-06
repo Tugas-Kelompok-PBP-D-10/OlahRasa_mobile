@@ -1,5 +1,8 @@
-
 import 'package:flutter/material.dart';
+
+import '../widgets/app_navbar.dart';
+import '../widgets/app_drawer.dart';
+
 import 'bookmark_page.dart';
 import 'recipe_page.dart';
 import 'inventory_page.dart';
@@ -21,63 +24,57 @@ class _HomeShellPageState extends State<HomeShellPage> {
     BookmarkPage(),
     InventoryPage(),
     TrackerPage(),
-    Center(
+    const Center(
       child: Text('Halaman Modul Lain (Dummy / Placeholder)'),
     ),
     const AuthenticationPage(),
   ];
 
-  final List<String> _titles = const [
-    'OlahRasa - Recipes',
-    'OlahRasa - Bookmark',
-    'OlahRasa - Inventory',
-    'OlahRasa - Tracker',
-    'OlahRasa - Modul Lain',
-    'OlahRasa - Authentication',
+  final List<AppMenuItem> _menuItems = const [
+    AppMenuItem(
+      label: 'Recipes',
+      icon: Icons.restaurant_menu,
+    ),
+    AppMenuItem(
+      label: 'Bookmark',
+      icon: Icons.bookmark,
+    ),
+    AppMenuItem(
+      label: 'Inventory',
+      icon: Icons.inventory,
+    ),
+    AppMenuItem(
+      label: 'Tracker',
+      icon: Icons.track_changes,
+    ),
+    AppMenuItem(
+      label: 'Lainnya',
+      icon: Icons.grid_view,
+    ),
+    AppMenuItem(
+      label: 'Account',
+      icon: Icons.person,
+    ),
   ];
+
+  void _onPageSelected(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_selectedIndex]),
+      appBar: const AppNavbar(),
+
+      endDrawer: AppDrawer(
+        items: _menuItems,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onPageSelected,
       ),
+
       body: _pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.restaurant_menu),
-            label: 'Recipes',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bookmark),
-            label: 'Bookmark',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.inventory),
-            label: 'Inventory',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.track_changes),
-            label: 'Tracker',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view),
-            label: 'Lainnya',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Account',
-          ),
-        ],
-      ),
     );
   }
 }

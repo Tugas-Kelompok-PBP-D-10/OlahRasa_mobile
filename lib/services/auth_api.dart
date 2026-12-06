@@ -25,7 +25,7 @@ class AuthApi {
               .replaceFirst(RegExp(r'/$'), '');
 
   String _url(String endpoint) {
-    return '$baseUrl/api-authentication/v1/$endpoint';
+    return '$baseUrl/api-authentication/v1/$endpoint/';
   }
 
   Map<String, dynamic> _toMap(dynamic data) {
@@ -76,7 +76,7 @@ class AuthApi {
       await request.postJson(_url(endpoint), jsonEncode(body)),
     );
 
-    if (response['succes'] != true) {
+    if (response['success'] != true) {
       throw AuthApiException(_errorMessage(response));
     }
 

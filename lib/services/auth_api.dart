@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
+import '../config/api_config.dart';
+
 class AuthApiException implements Exception {
   final String message;
 
@@ -16,13 +18,10 @@ class AuthApi {
   final String baseUrl;
 
   AuthApi({required this.request, String? baseUrl})
-    : baseUrl =
-          (baseUrl ??
-                  const String.fromEnvironment(
-                    'AUTH_API_URL',
-                    defaultValue: 'http://127.0.0.1:8001',
-                  ))
-              .replaceFirst(RegExp(r'/$'), '');
+    : baseUrl = (baseUrl ?? ApiConfig.authBaseUrl).replaceFirst(
+        RegExp(r'/$'),
+        '',
+      );
 
   String _url(String endpoint) {
     return '$baseUrl/api-authentication/v1/$endpoint/';

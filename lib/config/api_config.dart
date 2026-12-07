@@ -1,4 +1,8 @@
 class ApiConfig {
+  static const String _apiBaseUrlOverride = String.fromEnvironment(
+    'API_BASE_URL',
+  );
+
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://127.0.0.1:8000',
@@ -6,7 +10,9 @@ class ApiConfig {
 
   static const String authBaseUrl = String.fromEnvironment(
     'AUTH_API_URL',
-    defaultValue: 'http://127.0.0.1:8001',
+    defaultValue: _apiBaseUrlOverride == ''
+        ? 'http://127.0.0.1:8001'
+        : _apiBaseUrlOverride,
   );
   static const String csrfUrl = '$authBaseUrl/api-authentication/v1/csrf/';
 

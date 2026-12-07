@@ -524,6 +524,19 @@ class _RecipeImage extends StatelessWidget {
         height: 220,
         width: double.infinity,
         fit: BoxFit.cover,
+        loadingBuilder: (_, child, progress) => progress == null
+            ? child
+            : Container(
+                height: 220,
+                color: const Color(0xFFEAF0ED),
+                child: const Center(
+                  child: Icon(
+                    Icons.restaurant_menu,
+                    size: 48,
+                    color: AppColors.green,
+                  ),
+                ),
+              ),
         errorBuilder: (_, _, _) => Container(
           height: 220,
           color: const Color(0xFFEAF0ED),

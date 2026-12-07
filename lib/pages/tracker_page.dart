@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:http/browser_client.dart';
 import '../services/tracker_api.dart';
 import '../models/tracker_dashboard.dart';
 import '../widgets/tracker/weekly_activity_card.dart';
@@ -9,19 +8,74 @@ import '../models/cooking_history.dart';
 import '../widgets/tracker/cooking_history_card.dart';
 import '../widgets/tracker/achievement_card.dart';
 
-class TrackerPage extends StatefulWidget {
+import 'package:http/http.dart' as http;
+import '../services/auth_state.dart';
+
+class TrackerPage extends StatelessWidget {
   const TrackerPage({super.key});
 
   @override
-  State<TrackerPage> createState() => _TrackerPageState();
+  Widget build(BuildContext context) {
+    final auth = AuthState.instance;
+
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, child) {
+        if (!auth.isLoggedIn) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.lock_outline,
+                    size: 64,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Login Required',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Silakan login melalui menu Account '
+                    'untuk mengakses Tracker.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return _TrackerContent(
+          key: ValueKey(auth.token),
+        );
+      },
+    );
+  }
 }
 
-class _TrackerPageState extends State<TrackerPage> {
+class _TrackerContent extends StatefulWidget {
+  const _TrackerContent({super.key});
+
+  @override
+  State<_TrackerContent> createState() =>
+      _TrackerPageState();
+}
+
+
+class _TrackerPageState extends State<_TrackerContent> {
   final _formKey = GlobalKey<FormState>();
   final _protein = TextEditingController();
   final _carbs = TextEditingController();
   final _fat = TextEditingController();
-  late final BrowserClient _client;
+  late final http.Client _client;
   late final TrackerApi _api;
   late Future<TrackerDashboard> _dashboardFuture;
   late Future<List<CookingHistory>> _historyFuture;
@@ -88,43 +142,169 @@ Future<void> _loadNutritionTarget() async {
 }
 
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    // TODO(API): POST /api/nutrition-target/ dengan protein, carbs, fat
-    setState(() {
-      _savedProtein = int.parse(_protein.text.trim());
-      _savedCarbs = int.parse(_carbs.text.trim());
-      _savedFat = int.parse(_fat.text.trim());
-    });
-    FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Target nutrisi disimpan')),
+ 
+ Future<void> _save() async {
+  if (_isSaving) return;
+
+  if (!_formKey.currentState!.validate()) return;
+
+  final protein = int.parse(_protein.text.trim());
+  final carbs = int.parse(_carbs.text.trim());
+  final fat = int.parse(_fat.text.trim());
+
+  FocusScope.of(context).unfocus();
+
+  setState(() {
+    _isSaving = true;
+  });
+
+  try {
+    final target = await _api.saveNutritionTarget(
+      protein: protein,
+      carbs: carbs,
+      fat: fat,
     );
-  }
 
-  void _edit() {
-    _protein.text = '${_savedProtein ?? ''}';
-    _carbs.text = '${_savedCarbs ?? ''}';
-    _fat.text = '${_savedFat ?? ''}';
+    if (!mounted) return;
+
     setState(() {
-      _savedProtein = _savedCarbs = _savedFat = null;
+      _savedProtein = target.proteinG;
+      _savedCarbs = target.carbsG;
+      _savedFat = target.fatG;
+
+      _isEditing = false;
+
+      // Refresh Nutrition Progress
+      _dashboardFuture = _api.fetchDashboard();
     });
-  }
 
-  void _delete() {
-    // TODO(API): DELETE target
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Target nutrisi berhasil disimpan'),
+      ),
+    );
+
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Gagal menyimpan target: $e'),
+      ),
+    );
+
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isSaving = false;
+      });
+    }
+  }
+}
+
+
+void _edit() {
+  _protein.text = '${_savedProtein ?? ''}';
+  _carbs.text = '${_savedCarbs ?? ''}';
+  _fat.text = '${_savedFat ?? ''}';
+
+  setState(() {
+    _isEditing = true;
+  });
+}
+
+void _cancelEdit() {
+  setState(() {
+    _isEditing = false;
+  });
+}
+
+
+Future<void> _delete() async {
+  if (_isSaving) return;
+
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text('Hapus Nutrition Target?'),
+        content: const Text(
+          'Target nutrisi mingguanmu akan dihapus.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+            },
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+            child: const Text('Hapus'),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (!mounted || confirmed != true) return;
+
+  setState(() {
+    _isSaving = true;
+  });
+
+  try {
+    await _api.deleteNutritionTarget();
+
+    if (!mounted) return;
+
     setState(() {
-      _savedProtein = _savedCarbs = _savedFat = null;
+      _savedProtein = null;
+      _savedCarbs = null;
+      _savedFat = null;
+
       _protein.clear();
       _carbs.clear();
       _fat.clear();
+
+      _isEditing = false;
+
+      // Refresh Nutrition Progress
+      _dashboardFuture = _api.fetchDashboard();
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Target nutrisi berhasil dihapus'),
+      ),
+    );
+
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Gagal menghapus target: $e'),
+      ),
+    );
+
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isSaving = false;
+      });
+    }
   }
+}
+
 
   Widget _field(String label, TextEditingController c) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextFormField(
           controller: c,
+          enabled: !_isSaving,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: label,
@@ -136,10 +316,14 @@ Future<void> _loadNutritionTarget() async {
       );
 
 
-  Widget _buildGreeting() {
-  return const Row(
+ Widget _buildGreeting() {
+  final username =
+      AuthState.instance.profile?['username']?.toString()
+      ?? 'User';
+
+  return Row(
     children: [
-      CircleAvatar(
+      const CircleAvatar(
         radius: 42,
         backgroundColor: Color(0xFFE5E5E5),
         child: Icon(
@@ -148,21 +332,21 @@ Future<void> _loadNutritionTarget() async {
           color: Colors.grey,
         ),
       ),
-      SizedBox(width: 16),
+      const SizedBox(width: 16),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Hi, User!',
-              style: TextStyle(
+              'Hi, $username!',
+              style: const TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFFE87949),
               ),
             ),
-            Text(
-              'Lets see your weekly progress',
+            const Text(
+              "Let's see your weekly progress",
               style: TextStyle(
                 fontSize: 13,
                 color: Color(0xFFE87949),
@@ -399,27 +583,54 @@ Widget _buildNutritionTarget() {
 
 
   Widget _buildForm() {
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Atur target nutrisi mingguanmu (1 - 10.000 g).'),
-          const SizedBox(height: 16),
-          _field('Protein', _protein),
-          _field('Carbs', _carbs),
-          _field('Fat', _fat),
+  return Form(
+    key: _formKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Atur target nutrisi mingguanmu (1 - 10.000 g).',
+        ),
+
+        const SizedBox(height: 16),
+
+        _field('Protein', _protein),
+        _field('Carbs', _carbs),
+        _field('Fat', _fat),
+
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _isSaving ? null : _save,
+            child: _isSaving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    _isEditing
+                        ? 'Simpan Perubahan'
+                        : 'Simpan Target',
+                  ),
+          ),
+        ),
+
+        if (_isEditing)
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: _save,
-              child: const Text('Simpan Target'),
+            child: TextButton(
+              onPressed: _isSaving ? null : _cancelEdit,
+              child: const Text('Batal'),
             ),
           ),
-        ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
+}
+
 
   Widget _buildSaved(BuildContext context) {
     Widget item(String label, int value) => Expanded(
@@ -446,13 +657,13 @@ Widget _buildNutritionTarget() {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             FilledButton.icon(
-              onPressed: _edit,
+             onPressed: _isSaving ? null : _edit,
               icon: const Icon(Icons.edit),
               label: const Text('Ubah'),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
-              onPressed: _delete,
+              onPressed: _isSaving ? null : _delete,
               icon: const Icon(Icons.delete_outline),
               label: const Text('Hapus'),
             ),
@@ -462,15 +673,11 @@ Widget _buildNutritionTarget() {
     );
   }
 
-  @override
-
-@override
 @override
 void initState() {
   super.initState();
 
-  _client = BrowserClient()
-    ..withCredentials = true;
+    _client = http.Client();
 
   _api = TrackerApi(client: _client);
 

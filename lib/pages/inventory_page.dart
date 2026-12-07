@@ -1,124 +1,517 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/browser_client.dart';
 
-class InventoryPage extends StatelessWidget {
-  InventoryPage({super.key});
+import 'package:olahrasa_mobile/models/bahan.dart';
+import 'package:olahrasa_mobile/services/inventori_api.dart';
+import 'package:olahrasa_mobile/theme/app_theme.dart';
+import 'package:olahrasa_mobile/widgets/bahan_form.dart';
 
-  final List<BahanItem> bahans = [
-    BahanItem("Mango", 5),
-    BahanItem("Avocado", 3),
-    BahanItem("Strawberry", 10),
-  ];
+class InventoryPage extends StatefulWidget {
+  const InventoryPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          "Inventory",
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFFE0835A),
-          ),
+  State<StatefulWidget> createState() => _InventoryPageState();
+}
+
+class _InventoryPageState extends State<InventoryPage> {
+
+  late final BrowserClient _client;
+  late final InventoriApi api;
+  late Future<List<Bahan>> bahans;
+  bool _isEditing = false;
+  bool _isSaving = false;
+  final Map<String, _BahanDraft> _pendingEdits = {};
+  
+  @override
+  void initState() {
+    super.initState();
+    _client = BrowserClient();
+    api = InventoriApi(client: _client);
+    try {
+      bahans = api.getBahans();
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> _reload() async {
+    final future = api.getBahans();
+    setState(() {
+      bahans = future;
+    });
+    try {
+      await future;
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> _deleteBahan(String id) async {
+    try {
+      await api.deleteBahan(id);
+      _pendingEdits.remove(id);
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Bahan berhasil dihapus.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menghapus bahan.')),
+      );
+    }
+  }
+
+  Future<void> _toggleEditOrSave() async {
+    if (!_isEditing) {
+      setState(() {
+        _isEditing = true;
+      });
+      return;
+    }
+    if (_pendingEdits.isEmpty) {
+      setState(() {
+        _isEditing = false;
+      });
+      return;
+    }
+
+    final hasInvalid = _pendingEdits.values.any(
+      (draft) => draft.name.isEmpty || draft.name == ''
+                  || draft.stock == null || draft.stock! < 1
+    );
+    if (hasInvalid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pastikan input valid.'))
+      );
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+    try {
+      await Future.wait(
+        _pendingEdits.entries.map(
+          (entry) => api.updateBahan(entry.key, entry.value.name, entry.value.stock!)
         ),
-        Container(
-          padding: EdgeInsets.all(30),
-          alignment: Alignment.center,
-          child: SizedBox(
-            width: 350,
-            child: Card(
-              color: Color(0xFF2E6B5E),
-              child: Padding(
-                padding: EdgeInsetsGeometry.all(20),
+      );
+
+      _pendingEdits.clear();
+      if (!mounted) return;
+      setState(() {
+        _isEditing = false;
+        _isSaving = false;
+      });
+      await _reload();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan perubahan.')),
+      );
+    }
+  }
+
+  Future<void> _showAddBahanDialog() async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final stockController = TextEditingController();
+    bool isSubmitting = false;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: !isSubmitting,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text(
+                'Tambah Bahan',
+                style: TextStyle(
+                  color: Color(0xFF2E6B5E),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Form(
+                key: formKey,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          width: 210,
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            "Ingredients", 
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold, 
-                              fontSize: 17,
-                              color: Colors.white,
-                            ),
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(
+                        style: TextStyle(
+                          color: Color(0xFF5F7570),
                         ),
-                        Container(
-                          width: 80,
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            "Stock", 
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold, 
-                              fontSize: 17,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
+                        'Harap masukkan nama bahan dalam bahasa Inggris.'
+                        )
                     ),
-                    BahanCard(bahans[0]),
-                    BahanCard(bahans[1]),
-                    BahanCard(bahans[2]),
+                    TextFormField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama bahan',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Nama bahan tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: stockController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        labelText: 'Stok',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Stok tidak boleh kosong';
+                        }
+                        final parsed = int.tryParse(value.trim());
+                        if (parsed! < 1) {
+                          return 'Stok minimal 1';
+                        }
+                        return null;
+                      },
+                    ),
                   ],
                 ),
               ),
-            )
-          )
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Batal'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: appTheme.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+
+                          setDialogState(() => isSubmitting = true);
+                          try {
+                            await api.addBahan(
+                              nameController.text.trim(),
+                              int.parse(stockController.text.trim()),
+                            );
+                            if (!dialogContext.mounted) return;
+                            Navigator.of(dialogContext).pop();
+                            _reload(); // Refresh the inventory list
+                          } catch (e) {
+                            setDialogState(() => isSubmitting = false);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Gagal menambahkan bahan')),
+                            );
+                            formKey.currentState!.reset();
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Tambah'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    nameController.dispose();
+    stockController.dispose();
+  }
+
+ @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const Text(
+              "Inventori",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE0835A),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Card(
+                  color: Colors.white,
+                  elevation: 3,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  "Bahan",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Color(0xFF2E6B5E),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  "Stok",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Color(0xFF2E6B5E),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 16),
+                        FutureBuilder(
+                          future: bahans,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFF2E6B5E),
+                                ),
+                              );
+                            }
+
+                            if (snapshot.hasError) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Gagal memuat inventori. ${snapshot.error}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.redAccent,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ElevatedButton.icon(
+                                        onPressed: _reload,
+                                        icon: const Icon(Icons.refresh),
+                                        label: const Text('Muat ulang'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+
+                            final items = snapshot.data ?? const <Bahan>[];
+                            if (items.isEmpty) {
+                              return const Center(
+                                child: Text(
+                                  'Tidak ada bahan dalam inventori.',
+                                  style: TextStyle(color: Colors.grey),
+                                ),
+                              );
+                            }
+
+                            return RefreshIndicator(
+                              onRefresh: _reload,
+                              color: appTheme.colorScheme.primary,
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: items.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  final bahan = items[index];
+                                  if (_isEditing) {
+                                    return BahanFormCard(
+                                      key: ValueKey(bahan.id),
+                                      initialName: bahan.name,
+                                      initialStock: bahan.stock,
+                                      onDelete: () => _deleteBahan(bahan.id!),
+                                      onChanged:(name, stock) {
+                                        _pendingEdits[bahan.id!] = _BahanDraft(name: name, stock: stock);
+                                      },
+                                    );
+                                  } else {
+                                    return BahanCard(
+                                      bahan,
+                                      onDelete: () => _deleteBahan(bahan.id!),
+                                    );
+                                  }
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                        IconButton(
+                          onPressed: _showAddBahanDialog,
+                          iconSize: 45,
+                          icon: const Icon(Icons.add_circle, color: Color(0xFF2E6B5E)),
+                          tooltip: 'Tambah Bahan',
+                        ),
+                        ElevatedButton(
+                          onPressed: _isSaving ? null : _toggleEditOrSave,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isEditing 
+                              ? appTheme.colorScheme.secondary
+                              : appTheme.colorScheme.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            elevation: 0,
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: _isSaving
+                            ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                            : Text(_isEditing ? 'Selesai' : 'Edit Inventori'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              "Rekomendasi Resep",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE0835A),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              "Coming Soon",
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
         ),
-        Text(
-          "Recipe Recommendation",
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFFE0835A),
-          ),
-        ),
-        Text("Coming Soon"),
-      ],
+      ),
     );
   }
-}
-
-class BahanItem {
-  final String name;
-  final int stock;
-
-  BahanItem(this.name, this.stock);
 }
 
 class BahanCard extends StatelessWidget{
-  final BahanItem item;
-  const BahanCard(this.item, {super.key});
+  final Bahan item;
+  final VoidCallback? onDelete;
+  
+  const BahanCard(
+    this.item, {
+      super.key,
+      this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Card (
-          color: Colors.white,
-          child: Container(
-            width: 200,
-            padding: EdgeInsets.all(10),
-            child: Text(item.name, textAlign: TextAlign.center,),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F7F6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                item.name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ),
-        ),
-        Card (
-          color: Colors.white,
-          child: Container(
-            width: 70,
-            padding: EdgeInsets.all(10),
-            child: Text(item.stock.toString(), textAlign: TextAlign.center,),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F7F6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                item.stock.toString(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2E6B5E),
+                ),
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+class _BahanDraft {
+  final String name;
+  final int? stock;
+
+  const _BahanDraft({required this.name, required this.stock});
 }

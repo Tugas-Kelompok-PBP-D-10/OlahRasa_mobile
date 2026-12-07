@@ -7,10 +7,9 @@ import '../models/nutrition_target.dart';
 import '../models/cooking_history.dart';
 import '../widgets/tracker/cooking_history_card.dart';
 import '../widgets/tracker/achievement_card.dart';
-import 'package:provider/provider.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
+import '../services/voting_api.dart';
 
-import '../voting/api_voting_gateway.dart';
+import '../voting/voting_gateway.dart';
 import '../voting/models/bookmark_filters.dart';
 import '../voting/models/bookmark_item.dart';
 
@@ -87,7 +86,7 @@ class _TrackerPageState extends State<_TrackerContent> {
   late final TrackerApi _api;
   late Future<TrackerDashboard> _dashboardFuture;
   late Future<List<CookingHistory>> _historyFuture;
-  late final ApiVotingGateway _votingApi;
+  late final VotingGateway _votingApi;
   late Future<BookmarkListResult> _bookmarkFuture;
 
   int? _savedProtein, _savedCarbs, _savedFat;
@@ -770,9 +769,7 @@ void initState() {
 
   _api = TrackerApi(client: _client);
 
-  _votingApi = ApiVotingGateway(
-    session: context.read<CookieRequest>(),
-  );
+  _votingApi = VotingApi(client: _client);
 
   _dashboardFuture = _api.fetchDashboard();
 

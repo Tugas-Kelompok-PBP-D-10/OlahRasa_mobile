@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:http/browser_client.dart';
 
 import 'package:olahrasa_mobile/models/bahan.dart';
+import 'package:olahrasa_mobile/services/auth_state.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
 import 'package:olahrasa_mobile/theme/app_theme.dart';
 import 'package:olahrasa_mobile/widgets/bahan_form.dart';
+import 'package:provider/provider.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({super.key});
@@ -18,6 +20,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
   late final BrowserClient _client;
   late final InventoriApi api;
+  late final String _token;
   late Future<List<Bahan>> bahans;
   bool _isEditing = false;
   bool _isSaving = false;
@@ -28,15 +31,20 @@ class _InventoryPageState extends State<InventoryPage> {
     super.initState();
     _client = BrowserClient();
     api = InventoriApi(client: _client);
-    try {
-      bahans = api.getBahans();
-    } catch (e) {
-      debugPrint(e.toString());
+    if (context.read<AuthState>().isLoggedIn) {
+      _token = context.read<AuthState>().token!;
+      try {
+        bahans = api.getBahans(token: _token);
+      } catch (e) {
+        debugPrint(e.toString());
+      }
+    } else {
+      bahans = Future.value([]);
     }
   }
 
   Future<void> _reload() async {
-    final future = api.getBahans();
+    final future = api.getBahans(token: _token);
     setState(() {
       bahans = future;
     });
@@ -49,7 +57,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
   Future<void> _deleteBahan(String id) async {
     try {
-      await api.deleteBahan(id);
+      await api.deleteBahan(id: id, token: _token);
       _pendingEdits.remove(id);
       await _reload();
       if (!mounted) return;
@@ -95,7 +103,12 @@ class _InventoryPageState extends State<InventoryPage> {
     try {
       await Future.wait(
         _pendingEdits.entries.map(
-          (entry) => api.updateBahan(entry.key, entry.value.name, entry.value.stock!)
+          (entry) => api.updateBahan(
+            id: entry.key, 
+            name: entry.value.name, 
+            stock: entry.value.stock!, 
+            token: _token
+          )
         ),
       );
 
@@ -205,8 +218,9 @@ class _InventoryPageState extends State<InventoryPage> {
                           setDialogState(() => isSubmitting = true);
                           try {
                             await api.addBahan(
-                              nameController.text.trim(),
-                              int.parse(stockController.text.trim()),
+                              name: nameController.text.trim(),
+                              stock: int.parse(stockController.text.trim()),
+                              token: _token,
                             );
                             if (!dialogContext.mounted) return;
                             Navigator.of(dialogContext).pop();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:olahrasa_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
@@ -14,8 +15,15 @@ class OlahRasaMobileApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Provider<CookieRequest>(
-      create: (_) => CookieRequest(),
+    return MultiProvider(
+      providers: [
+        Provider<CookieRequest>(
+          create: (_) => CookieRequest(),
+        ),
+        ChangeNotifierProvider<AuthState>.value(
+          value:  AuthState.instance,
+        ),
+      ],
       child: MaterialApp(
         title: 'OlahRasa Mobile',
         debugShowCheckedModeBanner: false,

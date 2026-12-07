@@ -9,11 +9,11 @@ class InventoriApi {
 
   InventoriApi({required this.client});
 
-  Future<List<Bahan>> getBahans() async {
+  Future<List<Bahan>> getBahans({required String token}) async {
     final response = await http.get(
       Uri.parse(ApiConfig.inventori),
       headers: {
-        'Authorization': 'Token dc3df05be702af34599cc7dea02cb9671c39a06a',
+        'Authorization': 'Token $token',
         'Accept': 'application/json',
       }
     ).timeout(Duration(seconds: 15));
@@ -30,12 +30,12 @@ class InventoriApi {
     }
   }
 
-  Future<Bahan> addBahan(String name, int stock) async {
+  Future<Bahan> addBahan({required String name, required int stock, required String token}) async {
     final Bahan bahan = Bahan(name: name, stock: stock);
     final response = await http.post(
       Uri.parse(ApiConfig.inventori),
       headers: <String, String>{
-        'Authorization': 'Token dc3df05be702af34599cc7dea02cb9671c39a06a',
+        'Authorization': 'Token $token',
         'Content-Type': 'application/json; charset=UTF-8',
       },
       body: jsonEncode(bahan),
@@ -50,12 +50,12 @@ class InventoriApi {
     }
   }
 
-  Future<void> deleteBahan(String id) async {
+  Future<void> deleteBahan({required String id, required String token}) async {
     final String url = ApiConfig.inventori;
     final response = await http.delete(
       Uri.parse('$url$id/'),
       headers: <String, String>{
-        'Authorization': 'Token dc3df05be702af34599cc7dea02cb9671c39a06a',
+        'Authorization': 'Token $token',
         'Accept': 'application/json',
       }
     );
@@ -67,13 +67,13 @@ class InventoriApi {
     }
   }
 
-  Future<void> updateBahan(String id, String name, int stock) async {
+  Future<void> updateBahan({required String id, required String name, required int stock, required String token}) async {
     final String url = ApiConfig.inventori;
     final Bahan bahan = Bahan(name: name, stock: stock);
     final response = await http.patch(
       Uri.parse('$url$id/'),
       headers: {
-        'Authorization': 'Token dc3df05be702af34599cc7dea02cb9671c39a06a',
+        'Authorization': 'Token $token',
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },

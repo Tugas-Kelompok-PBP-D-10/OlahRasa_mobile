@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:http/browser_client.dart';
 import '../services/tracker_api.dart';
 import '../models/tracker_dashboard.dart';
+import '../widgets/tracker/weekly_activity_card.dart';
+import '../widgets/tracker/nutrition_progress_card.dart';
+import '../models/nutrition_target.dart';
+import '../models/cooking_history.dart';
+import '../widgets/tracker/cooking_history_card.dart';
+import '../widgets/tracker/achievement_card.dart';
 
 class TrackerPage extends StatefulWidget {
   const TrackerPage({super.key});
@@ -18,10 +24,16 @@ class _TrackerPageState extends State<TrackerPage> {
   late final BrowserClient _client;
   late final TrackerApi _api;
   late Future<TrackerDashboard> _dashboardFuture;
+  late Future<List<CookingHistory>> _historyFuture;
 
   int? _savedProtein, _savedCarbs, _savedFat;
 
   bool get _hasTarget => _savedProtein != null;
+
+  bool _isLoadingTarget = true;
+  bool _isSaving = false;
+  bool _isEditing = false;
+  String? _targetError;
 
  @override
 void dispose() {
@@ -40,6 +52,41 @@ void dispose() {
     if (n < 1 || n > 10000) return 'Harus antara 1 - 10.000';
     return null;
   }
+
+
+Future<void> _loadNutritionTarget() async {
+  setState(() {
+    _isLoadingTarget = true;
+    _targetError = null;
+  });
+
+  try {
+    final NutritionTarget? target =
+        await _api.fetchNutritionTarget();
+
+    if (!mounted) return;
+
+    setState(() {
+      _savedProtein = target?.proteinG;
+      _savedCarbs = target?.carbsG;
+      _savedFat = target?.fatG;
+      _isEditing = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      _targetError = e.toString();
+    });
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoadingTarget = false;
+      });
+    }
+  }
+}
+
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
@@ -128,6 +175,90 @@ void dispose() {
   );
 }
 
+
+Widget _buildCookingHistory() {
+  return FutureBuilder<List<CookingHistory>>(
+    future: _historyFuture,
+
+    builder: (context, snapshot) {
+
+      // LOADING
+      if (snapshot.connectionState ==
+          ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      // ERROR
+      if (snapshot.hasError) {
+        return Column(
+          children: [
+            const Text(
+              'Gagal memuat riwayat memasak',
+            ),
+
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _historyFuture = _api.fetchHistory();
+                });
+              },
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        );
+      }
+
+      // DATA
+      final history = snapshot.data ?? [];
+
+      return CookingHistoryCard(
+        history: history,
+      );
+    },
+  );
+}
+
+
+Widget _buildCookingStreak(CookingStreak streak) {
+  return Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.local_fire_department,
+            color: Colors.orange,
+            size: 48,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Cooking Streak'),
+                Text(
+                  '${streak.current} hari',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'Longest streak: ${streak.longest} hari',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+
+
 Widget _buildDashboard() {
   return FutureBuilder<TrackerDashboard>(
     future: _dashboardFuture,
@@ -168,94 +299,104 @@ Widget _buildDashboard() {
       // DATA
       final dashboard = snapshot.data!;
 
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.local_fire_department,
-                color: Colors.orange,
-                size: 48,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    const Text('Cooking Streak'),
-                    Text(
-                      '${dashboard.streak.current} hari',
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Longest streak: '
-                      '${dashboard.streak.longest} hari',
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+     
+
+return Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    _buildCookingStreak(dashboard.streak),
+
+    const SizedBox(height: 16),
+
+    WeeklyActivityCard(
+      week: dashboard.week,
+    ),
+
+    const SizedBox(height: 24),
+
+    NutritionProgressCard(
+      nutrients: dashboard.nutrients,
+    ),
+
+    const SizedBox(height: 24),
+
+    // NUTRITION TARGET
+    Text(
+      'Nutrition Target',
+      style: Theme.of(context).textTheme.titleLarge,
+    ),
+
+    const SizedBox(height: 8),
+
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: _buildNutritionTarget(),
+      ),
+    ),
+
+    const SizedBox(height: 24),
+
+    // ACHIEVEMENTS
+    AchievementCard(
+      badges: dashboard.badges,
+      badgesEarned: dashboard.badgesEarned,
+    ),
+  ],
+);
+
     },
   );
 }
 
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(16),
+
+ 
+@override
+Widget build(BuildContext context) {
+  return ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      _buildGreeting(),
+
+      const SizedBox(height: 24),
+
+      _buildDashboard(),
+
+      const SizedBox(height: 24),
+
+      _buildCookingHistory(),
+    ],
+  );
+}
+
+
+
+Widget _buildNutritionTarget() {
+  if (_isLoadingTarget) {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  if (_targetError != null) {
+    return Column(
       children: [
-        _buildGreeting(),
-        const SizedBox(height: 24),
-
-        _buildDashboard(),
-        const SizedBox(height: 24),
-
-        // ---------- Input Nutrition Target ----------
-        Text('Nutrition Target', style: text.titleLarge),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: _hasTarget ? _buildSaved(context) : _buildForm(),
-          ),
-        ),
-        const SizedBox(height: 24),
-
-        // ---------- Coming soon ----------
-        Text('Segera Hadir', style: text.titleLarge),
-        const SizedBox(height: 8),
-        const _ComingSoonTile(
-          icon: Icons.calendar_month,
-          title: 'Weekly Cooking Activity',
-          subtitle: 'Aktivitas memasak Senin sampai Minggu.',
-        ),
-        const _ComingSoonTile(
-          icon: Icons.bar_chart,
-          title: 'Nutrition Progress',
-          subtitle: 'Progres protein, carbs, dan fat terhadap targetmu.',
-        ),
-        const _ComingSoonTile(
-          icon: Icons.history,
-          title: 'Cooking History',
-          subtitle: 'Riwayat resep yang sudah kamu masak.',
-        ),
-        const _ComingSoonTile(
-          icon: Icons.emoji_events,
-          title: 'Achievements',
-          subtitle: 'Badge dari streak dan total aktivitas memasak.',
+        Text(_targetError!),
+        TextButton(
+          onPressed: _loadNutritionTarget,
+          child: const Text('Coba Lagi'),
         ),
       ],
     );
   }
+
+  if (_hasTarget && !_isEditing) {
+    return _buildSaved(context);
+  }
+
+  return _buildForm();
+}
+
 
   Widget _buildForm() {
     return Form(
@@ -322,6 +463,9 @@ Widget _buildDashboard() {
   }
 
   @override
+
+@override
+@override
 void initState() {
   super.initState();
 
@@ -331,7 +475,12 @@ void initState() {
   _api = TrackerApi(client: _client);
 
   _dashboardFuture = _api.fetchDashboard();
+
+  _historyFuture = _api.fetchHistory();
+
+  _loadNutritionTarget();
 }
+
 
 }
 

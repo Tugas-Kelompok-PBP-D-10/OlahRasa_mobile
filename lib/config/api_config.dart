@@ -1,7 +1,7 @@
 class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8001',
+    defaultValue: 'http://127.0.0.1:8000',
   );
 
 
@@ -14,4 +14,8 @@ class ApiConfig {
 
   static const String nutritionTarget =
       '$baseUrl/tracker/api/nutrition-target/';
+
+// Inventori
+  static const String inventori = 
+      '$baseUrl/api-inventori/v1/inventori/';
 }

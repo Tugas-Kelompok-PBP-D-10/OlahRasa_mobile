@@ -6,12 +6,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
-import 'package:provider/provider.dart';
 
+import '../services/voting_api.dart';
 import '../voting/models/bookmark_filters.dart';
 import '../voting/models/bookmark_item.dart';
-import '../voting/api_voting_gateway.dart';
 import '../voting/voting_colors.dart';
 import '../voting/voting_gateway.dart';
 import '../voting/widgets/bookmark_card.dart';
@@ -20,10 +18,11 @@ import 'recipe_detail_page.dart';
 enum _Status { loading, ready, error }
 
 class BookmarkPage extends StatefulWidget {
-  const BookmarkPage({super.key, this.gateway, this.onRequireLogin});
+  const BookmarkPage({super.key, this.gateway, this.api, this.onRequireLogin});
 
-  /// Sumber data dapat diganti saat pengujian; alur aplikasi memakai API Django.
+  /// Sumber data dapat diganti saat pengujian.
   final VotingGateway? gateway;
+  final VotingApi? api;
   final VoidCallback? onRequireLogin;
 
   @override
@@ -52,9 +51,7 @@ class _BookmarkPageState extends State<BookmarkPage> {
   @override
   void initState() {
     super.initState();
-    _service =
-        widget.gateway ??
-        ApiVotingGateway(session: context.read<CookieRequest>());
+    _service = widget.gateway ?? widget.api ?? VotingApi();
     _load();
   }
 

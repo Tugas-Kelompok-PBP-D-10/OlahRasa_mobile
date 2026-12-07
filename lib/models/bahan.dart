@@ -11,8 +11,7 @@ class Bahan {
     this.inventory,
   });
 
-  factory Bahan.fromJson(Map<String, dynamic> json) =>
-    _$BahanFromJson(json);
+  factory Bahan.fromJson(Map<String, dynamic> json) => _$BahanFromJson(json);
 
   @JsonKey(includeToJson: false)
   final String? id;

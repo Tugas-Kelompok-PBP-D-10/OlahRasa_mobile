@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -7,7 +6,6 @@ import '../../models/tracker_dashboard.dart';
 import '../../models/cooking_history.dart';
 import '../../models/nutrition_target.dart';
 import 'auth_state.dart';
-
 
 class TrackerApi {
   final http.Client client;

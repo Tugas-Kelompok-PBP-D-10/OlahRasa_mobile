@@ -690,36 +690,3 @@ void initState() {
 
 
 }
-
-class _ComingSoonTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  const _ComingSoonTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Opacity(
-      opacity: 0.7,
-      child: Card(
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: scheme.surfaceContainerHighest,
-            child: Icon(icon, color: scheme.outline),
-          ),
-          title: Text(title),
-          subtitle: Text(subtitle),
-          trailing: const Chip(
-            label: Text('Coming Soon'),
-            visualDensity: VisualDensity.compact,
-          ),
-        ),
-      ),
-    );
-  }
-}

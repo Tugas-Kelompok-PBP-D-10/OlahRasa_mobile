@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const green = Color(0xFF2E6B5E);
@@ -9,13 +11,70 @@ class AppColors {
 
 final ThemeData appTheme = ThemeData(
   useMaterial3: true,
+
+  fontFamily: GoogleFonts.sen().fontFamily,
+
   colorScheme: ColorScheme.fromSeed(
     seedColor: AppColors.green,
     primary: AppColors.green,
     secondary: AppColors.orange,
   ),
-  appBarTheme: const AppBarTheme(
+
+  textTheme: TextTheme(
+    headlineLarge: GoogleFonts.sen(
+      fontSize: 28,
+      fontWeight: FontWeight.w800,
+    ),
+
+    titleLarge: GoogleFonts.sen(
+      fontSize: 18,
+      fontWeight: FontWeight.w800,
+      color: AppColors.green,
+    ),
+
+    titleMedium: GoogleFonts.sen(
+      fontSize: 15,
+      fontWeight: FontWeight.w800,
+    ),
+
+    bodyLarge: GoogleFonts.sen(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    ),
+
+    bodyMedium: GoogleFonts.sen(
+      fontSize: 13,
+      fontWeight: FontWeight.w400,
+    ),
+
+    bodySmall: GoogleFonts.sen(
+      fontSize: 11,
+      fontWeight: FontWeight.w400,
+    ),
+
+    labelLarge: GoogleFonts.sen(
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+    ),
+
+    labelMedium: GoogleFonts.sen(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+    ),
+
+    labelSmall: GoogleFonts.sen(
+      fontSize: 10,
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+
+  appBarTheme: AppBarTheme(
     backgroundColor: AppColors.green,
     foregroundColor: Colors.white,
+    titleTextStyle: GoogleFonts.sen(
+      fontSize: 20,
+      fontWeight: FontWeight.w800,
+      color: Colors.white,
+    ),
   ),
 );

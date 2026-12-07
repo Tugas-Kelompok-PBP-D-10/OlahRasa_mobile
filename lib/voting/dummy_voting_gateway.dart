@@ -21,6 +21,8 @@ class _Entry {
     this.cooking,
     this.servings,
     this.completed = false,
+    this.viewed = false,
+    this.published = true,
   });
 
   final int id;
@@ -34,6 +36,8 @@ class _Entry {
   final int? cooking;
   final int? servings;
   final bool completed;
+  final bool viewed;
+  final bool published; // false -> kartu "Tidak tersedia" dan tidak bisa dibuka
 
   VoteSummary get summary {
     final up = baseUp + (userVote == 1 ? 1 : 0);
@@ -89,10 +93,13 @@ class DummyVotingGateway implements VotingGateway {
           baseDown: rows[i].$4,
           userVote: rows[i].$5,
           savedAt: now.subtract(Duration(days: rows[i].$6, minutes: i)),
-          preparation: 10,
-          cooking: 15,
-          servings: 2,
+          // Variasi data supaya semua keadaan kartu terlihat (info kosong, status, tidak tersedia)
+          preparation: i % 4 == 3 ? null : 5 + (i % 3) * 5,
+          cooking: i % 4 == 2 ? null : 10 + (i % 4) * 5,
+          servings: 2 + i % 3,
           completed: i % 5 == 0,
+          viewed: i % 2 == 0 || i % 5 == 0,
+          published: i != 13,
         ),
     ];
   }
@@ -111,6 +118,8 @@ class DummyVotingGateway implements VotingGateway {
     cookingTime: e.cooking,
     servings: e.servings,
     completed: e.completed,
+    viewed: e.viewed,
+    isPublished: e.published,
   );
 
   @override

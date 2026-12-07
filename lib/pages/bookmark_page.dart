@@ -1,6 +1,7 @@
 // lib/pages/bookmark_page.dart
 //
-// Halaman "Bookmark Saya". Data dari Django (/api-voting/v1/bookmarks/), bukan data tiruan.
+// Halaman "Bookmark Saya". SEMENTARA memakai DATA TIRUAN (DummyVotingGateway): tanpa login
+// dan tanpa API. Antarmuka data: VotingGateway (lib/voting/voting_gateway.dart).
 // Susunan layar mengikuti Figma "Mobile / Bookmark"; warna mengikuti website.
 import 'dart:async';
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../voting/models/bookmark_filters.dart';
 import '../voting/models/bookmark_item.dart';
+import '../voting/recipe_detail_placeholder_page.dart';
 import '../voting/dummy_voting_gateway.dart';
 import '../voting/voting_colors.dart';
 import '../voting/voting_gateway.dart';
@@ -18,7 +20,7 @@ enum _Status { loading, ready, error }
 class BookmarkPage extends StatefulWidget {
   const BookmarkPage({super.key, this.gateway});
 
-  /// Sumber data. Bawaan: data tiruan (DummyVotingGateway). Ganti dengan gateway API nanti.
+  /// Sumber data. Bawaan: data tiruan. Ganti dengan gateway API saat backend dihubungkan.
   final VotingGateway? gateway;
 
   @override
@@ -502,6 +504,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
             item: item,
             voteBusy: _voteBusy.contains(item.recipeId),
             bookmarkBusy: _bookmarkBusy.contains(item.recipeId),
+            // Resep yang sudah tidak dipublikasikan tidak bisa dibuka (sama seperti website).
+            onOpen: item.isPublished ? () => openRecipeDetail(context, item) : null,
             onVote: (value) => _vote(item, value),
             onRemoveBookmark: () => _removeBookmark(item),
           ),

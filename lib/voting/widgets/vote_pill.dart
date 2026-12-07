@@ -5,7 +5,8 @@ import '../models/vote_summary.dart';
 import '../voting_colors.dart';
 import 'vote_icons.dart';
 
-/// Pil vote: [panah atas] skor [panah bawah]. Tiga keadaan sesuai Figma:
+/// Pil vote: [panah atas] skor [panah bawah]. Ukuran mengikuti voting.css website
+/// (padding 3, garis 1.5, tombol 32.5, skor 27.5, jarak 2). Tiga keadaan:
 /// belum vote (garis hitam), upvote (oranye), downvote (hijau).
 class VotePill extends StatelessWidget {
   const VotePill({
@@ -60,18 +61,21 @@ class VotePill extends StatelessWidget {
                 filled: summary.isUp,
               ),
             ),
+            const SizedBox(width: 2),
             SizedBox(
-              width: 30,
+              width: 27.5,
               child: Text(
                 '${summary.score}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: foreground,
                   fontSize: 14,
+                  height: 1,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
+            const SizedBox(width: 2),
             _VoteButton(
               label: 'Downvote',
               pressed: summary.isDown,
@@ -111,7 +115,7 @@ class _VoteButton extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         radius: 20,
-        child: SizedBox(width: 32, height: 32, child: Center(child: child)),
+        child: SizedBox(width: 32.5, height: 32.5, child: Center(child: child)),
       ),
     );
   }

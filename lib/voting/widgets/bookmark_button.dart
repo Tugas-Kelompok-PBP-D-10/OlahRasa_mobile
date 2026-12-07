@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../voting_colors.dart';
 import 'vote_icons.dart';
 
-/// Tombol bulat bookmark: kosong (belum disimpan) atau kuning (sudah disimpan).
+/// Tombol bulat bookmark (38.5, garis 1.5 seperti voting.css): kosong atau kuning bila tersimpan.
 class BookmarkButton extends StatelessWidget {
   const BookmarkButton({
     super.key,
@@ -29,8 +29,8 @@ class BookmarkButton extends StatelessWidget {
           onTap: busy ? null : onPressed,
           radius: 28,
           child: Container(
-            width: 40,
-            height: 40,
+            width: 38.5,
+            height: 38.5,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: saved ? VotingColors.saved : Colors.transparent,

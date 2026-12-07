@@ -8,15 +8,26 @@ import 'models/vote_summary.dart';
 
 /// Error yang pesannya boleh langsung ditampilkan ke pengguna.
 class VotingException implements Exception {
-  VotingException(this.message);
+  VotingException(this.message, {this.statusCode});
   final String message;
+  final int? statusCode;
+
+  bool get requiresAuthentication =>
+      statusCode == 401 ||
+      (statusCode == 403 &&
+          (message.toLowerCase().contains('credentials were not provided') ||
+              message.toLowerCase().contains('login') ||
+              message.toLowerCase().contains('silakan masuk')));
 
   @override
   String toString() => 'VotingException: $message';
 }
 
 abstract class VotingGateway {
-  Future<BookmarkListResult> fetchBookmarks(BookmarkFilters filters, {int page = 1});
+  Future<BookmarkListResult> fetchBookmarks(
+    BookmarkFilters filters, {
+    int page = 1,
+  });
 
   Future<void> clearBookmarks();
 

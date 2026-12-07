@@ -1,27 +1,30 @@
 // lib/pages/bookmark_page.dart
 //
-// Halaman "Bookmark Saya". SEMENTARA memakai DATA TIRUAN (DummyVotingGateway): tanpa login
-// dan tanpa API. Antarmuka data: VotingGateway (lib/voting/voting_gateway.dart).
+// Halaman "Bookmark Saya". Alur aplikasi memakai API Django melalui
+// VotingGateway (lib/voting/voting_gateway.dart).
 // Susunan layar mengikuti Figma "Mobile / Bookmark"; warna mengikuti website.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 
 import '../voting/models/bookmark_filters.dart';
 import '../voting/models/bookmark_item.dart';
-import '../voting/recipe_detail_placeholder_page.dart';
-import '../voting/dummy_voting_gateway.dart';
+import '../voting/api_voting_gateway.dart';
 import '../voting/voting_colors.dart';
 import '../voting/voting_gateway.dart';
 import '../voting/widgets/bookmark_card.dart';
+import 'recipe_detail_page.dart';
 
 enum _Status { loading, ready, error }
 
 class BookmarkPage extends StatefulWidget {
-  const BookmarkPage({super.key, this.gateway});
+  const BookmarkPage({super.key, this.gateway, this.onRequireLogin});
 
-  /// Sumber data. Bawaan: data tiruan. Ganti dengan gateway API saat backend dihubungkan.
+  /// Sumber data dapat diganti saat pengujian; alur aplikasi memakai API Django.
   final VotingGateway? gateway;
+  final VoidCallback? onRequireLogin;
 
   @override
   State<BookmarkPage> createState() => _BookmarkPageState();
@@ -41,14 +44,17 @@ class _BookmarkPageState extends State<BookmarkPage> {
   String _errorMessage = '';
   BookmarkListResult? _data;
   int _page = 1;
-  int _requestId = 0; // mengabaikan respons lama (setara AbortController di website)
+  int _requestId =
+      0; // mengabaikan respons lama (setara AbortController di website)
   final Set<int> _voteBusy = {};
   final Set<int> _bookmarkBusy = {};
 
   @override
   void initState() {
     super.initState();
-    _service = widget.gateway ?? DummyVotingGateway.shared;
+    _service =
+        widget.gateway ??
+        ApiVotingGateway(session: context.read<CookieRequest>());
     _load();
   }
 
@@ -74,7 +80,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
       if (!mounted || myRequest != _requestId) return;
       setState(() {
         _data = result;
-        _page = result.pagination.page; // server menggeser ke halaman terakhir bila kelebihan
+        _page = result
+            .pagination
+            .page; // server menggeser ke halaman terakhir bila kelebihan
         _status = _Status.ready;
       });
     } on VotingException catch (e) {
@@ -92,7 +100,10 @@ class _BookmarkPageState extends State<BookmarkPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _handleActionError(VotingException e) => _snack(e.message);
+  void _handleActionError(VotingException e) {
+    _snack(e.message);
+    if (e.requiresAuthentication) widget.onRequireLogin?.call();
+  }
 
   Future<void> _vote(BookmarkItem item, int value) async {
     if (_voteBusy.contains(item.recipeId)) return;
@@ -146,7 +157,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus semua bookmark?'),
-        content: const Text('Semua resep yang kamu simpan akan dilepas dari daftar ini.'),
+        content: const Text(
+          'Semua resep yang kamu simpan akan dilepas dari daftar ini.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -231,9 +244,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
             'Bookmark Saya',
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: VotingColors.greenDark,
-                  fontWeight: FontWeight.w800,
-                ),
+              color: VotingColors.greenDark,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         if (_data != null) ...[
@@ -275,32 +288,32 @@ class _BookmarkPageState extends State<BookmarkPage> {
   }
 
   InputDecoration _fieldDecoration({String? hint}) => InputDecoration(
-        hintText: hint,
-        isDense: true,
-        filled: true,
-        fillColor: VotingColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(VotingColors.radiusSm),
-          borderSide: const BorderSide(color: VotingColors.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(VotingColors.radiusSm),
-          borderSide: const BorderSide(color: Color(0xFF80B088), width: 1.5),
-        ),
-      );
+    hintText: hint,
+    isDense: true,
+    filled: true,
+    fillColor: VotingColors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(VotingColors.radiusSm),
+      borderSide: const BorderSide(color: VotingColors.line),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(VotingColors.radiusSm),
+      borderSide: const BorderSide(color: Color(0xFF80B088), width: 1.5),
+    ),
+  );
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          text,
-          style: const TextStyle(
-            color: VotingColors.muted,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: VotingColors.muted,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 
   Widget _dropdown({
     required String label,
@@ -357,7 +370,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
                   'oldest': 'Terlama',
                   'title': 'Judul A-Z',
                 },
-                onChanged: (v) => setState(() => _pending = _pending.copyWith(sort: v)),
+                onChanged: (v) =>
+                    setState(() => _pending = _pending.copyWith(sort: v)),
               ),
             ),
             const SizedBox(width: 12),
@@ -370,7 +384,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
                   'community': 'Resep komunitas',
                   'api': 'Resep dari API',
                 },
-                onChanged: (v) => setState(() => _pending = _pending.copyWith(source: v)),
+                onChanged: (v) =>
+                    setState(() => _pending = _pending.copyWith(source: v)),
               ),
             ),
           ],
@@ -389,7 +404,8 @@ class _BookmarkPageState extends State<BookmarkPage> {
                   'down': 'Saya downvote',
                   'none': 'Belum saya vote',
                 },
-                onChanged: (v) => setState(() => _pending = _pending.copyWith(vote: v)),
+                onChanged: (v) =>
+                    setState(() => _pending = _pending.copyWith(vote: v)),
               ),
             ),
             const SizedBox(width: 12),
@@ -400,7 +416,9 @@ class _BookmarkPageState extends State<BookmarkPage> {
                   _label('Skor minimal'),
                   TextField(
                     controller: _minScoreController,
-                    keyboardType: const TextInputType.numberWithOptions(signed: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: true,
+                    ),
                     onSubmitted: (_) => _applyFilters(),
                     decoration: _fieldDecoration(hint: '0'),
                   ),
@@ -418,9 +436,15 @@ class _BookmarkPageState extends State<BookmarkPage> {
                 backgroundColor: VotingColors.up,
                 foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
+                ),
               ),
-              child: const Text('Terapkan', style: TextStyle(fontWeight: FontWeight.w800)),
+              child: const Text(
+                'Terapkan',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
             const SizedBox(width: 10),
             OutlinedButton(
@@ -430,9 +454,15 @@ class _BookmarkPageState extends State<BookmarkPage> {
                 backgroundColor: VotingColors.greenTint,
                 side: const BorderSide(color: VotingColors.greenTintStrong),
                 shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
+                ),
               ),
-              child: const Text('Reset', style: TextStyle(fontWeight: FontWeight.w800)),
+              child: const Text(
+                'Reset',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ],
         ),
@@ -470,16 +500,29 @@ class _BookmarkPageState extends State<BookmarkPage> {
       case _Status.loading:
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
-          child: Center(child: CircularProgressIndicator(color: VotingColors.greenDark)),
+          child: Center(
+            child: CircularProgressIndicator(color: VotingColors.greenDark),
+          ),
         );
       case _Status.error:
         return _messageBox(
           _errorMessage.isEmpty
               ? 'Gagal memuat bookmark. Silakan coba lagi.'
               : _errorMessage,
-          action: OutlinedButton(
-            onPressed: () => _load(),
-            child: const Text('Coba lagi'),
+          action: Column(
+            children: [
+              OutlinedButton(
+                onPressed: () => _load(),
+                child: const Text('Coba lagi'),
+              ),
+              if (_errorMessage.toLowerCase().contains('credential') ||
+                  _errorMessage.toLowerCase().contains('login') ||
+                  _errorMessage.toLowerCase().contains('masuk'))
+                TextButton(
+                  onPressed: widget.onRequireLogin,
+                  child: const Text('Masuk'),
+                ),
+            ],
           ),
         );
       case _Status.ready:
@@ -504,8 +547,11 @@ class _BookmarkPageState extends State<BookmarkPage> {
             item: item,
             voteBusy: _voteBusy.contains(item.recipeId),
             bookmarkBusy: _bookmarkBusy.contains(item.recipeId),
-            // Resep yang sudah tidak dipublikasikan tidak bisa dibuka (sama seperti website).
-            onOpen: item.isPublished ? () => openRecipeDetail(context, item) : null,
+            onOpen: () => openRecipeDetail(
+              context,
+              item,
+              onRequireLogin: widget.onRequireLogin,
+            ),
             onVote: (value) => _vote(item, value),
             onRemoveBookmark: () => _removeBookmark(item),
           ),

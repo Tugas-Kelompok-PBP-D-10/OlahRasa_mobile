@@ -19,48 +19,31 @@ class HomeShellPage extends StatefulWidget {
 class _HomeShellPageState extends State<HomeShellPage> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    RecipePage(),
-    BookmarkPage(),
+  List<Widget> get _pages => [
+    RecipePage(onRequireLogin: () => _selectPage(5)),
+    BookmarkPage(onRequireLogin: () => _selectPage(5)),
     InventoryPage(),
     TrackerPage(),
-    const Center(
-      child: Text('Halaman Modul Lain (Dummy / Placeholder)'),
-    ),
+    const Center(child: Text('Halaman Modul Lain (Dummy / Placeholder)')),
     const AuthenticationPage(),
   ];
 
+  void _selectPage(int index) {
+    if (!mounted) return;
+    setState(() => _selectedIndex = index);
+  }
+
   final List<AppMenuItem> _menuItems = const [
-    AppMenuItem(
-      label: 'Recipes',
-      icon: Icons.restaurant_menu,
-    ),
-    AppMenuItem(
-      label: 'Bookmark',
-      icon: Icons.bookmark,
-    ),
-    AppMenuItem(
-      label: 'Inventory',
-      icon: Icons.inventory,
-    ),
-    AppMenuItem(
-      label: 'Tracker',
-      icon: Icons.track_changes,
-    ),
-    AppMenuItem(
-      label: 'Lainnya',
-      icon: Icons.grid_view,
-    ),
-    AppMenuItem(
-      label: 'Account',
-      icon: Icons.person,
-    ),
+    AppMenuItem(label: 'Recipes', icon: Icons.restaurant_menu),
+    AppMenuItem(label: 'Bookmark', icon: Icons.bookmark),
+    AppMenuItem(label: 'Inventory', icon: Icons.inventory),
+    AppMenuItem(label: 'Tracker', icon: Icons.track_changes),
+    AppMenuItem(label: 'Lainnya', icon: Icons.grid_view),
+    AppMenuItem(label: 'Account', icon: Icons.person),
   ];
 
   void _onPageSelected(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    _selectPage(index);
   }
 
   @override

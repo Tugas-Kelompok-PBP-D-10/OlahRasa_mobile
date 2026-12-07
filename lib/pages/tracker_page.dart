@@ -7,7 +7,15 @@ import '../models/nutrition_target.dart';
 import '../models/cooking_history.dart';
 import '../widgets/tracker/cooking_history_card.dart';
 import '../widgets/tracker/achievement_card.dart';
+import 'package:provider/provider.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
 
+import '../voting/api_voting_gateway.dart';
+import '../voting/models/bookmark_filters.dart';
+import '../voting/models/bookmark_item.dart';
+
+import '../widgets/tracker/bookmarked_recipes_card.dart';
+import 'recipe_detail_page.dart';
 import 'package:http/http.dart' as http;
 import '../services/auth_state.dart';
 
@@ -79,6 +87,8 @@ class _TrackerPageState extends State<_TrackerContent> {
   late final TrackerApi _api;
   late Future<TrackerDashboard> _dashboardFuture;
   late Future<List<CookingHistory>> _historyFuture;
+  late final ApiVotingGateway _votingApi;
+  late Future<BookmarkListResult> _bookmarkFuture;
 
   int? _savedProtein, _savedCarbs, _savedFat;
 
@@ -100,6 +110,31 @@ void dispose() {
   super.dispose();
 }
 
+void _reloadBookmarks() {
+  setState(() {
+    _bookmarkFuture = _votingApi.fetchBookmarks(
+      BookmarkFilters.empty,
+    );
+  });
+}
+
+Future<void> _openBookmarkedRecipe(
+  BookmarkItem item,
+) async {
+  await openRecipeDetail(context, item);
+
+  if (!mounted) return;
+
+  setState(() {
+    _bookmarkFuture = _votingApi.fetchBookmarks(
+      BookmarkFilters.empty,
+    );
+
+    _dashboardFuture = _api.fetchDashboard();
+
+    _historyFuture = _api.fetchHistory();
+  });
+}
   String? _validate(String? v) {
     final n = int.tryParse((v ?? '').trim());
     if (n == null) return 'Isi dengan angka';
@@ -405,6 +440,55 @@ Widget _buildCookingHistory() {
 }
 
 
+Widget _buildBookmarkedRecipes() {
+  return FutureBuilder<BookmarkListResult>(
+    future: _bookmarkFuture,
+    builder: (context, snapshot) {
+
+      // LOADING
+      if (snapshot.connectionState ==
+          ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      // ERROR
+      if (snapshot.hasError) {
+        return Column(
+          children: [
+            const Text(
+              'Gagal memuat bookmark',
+            ),
+            TextButton(
+              onPressed: _reloadBookmarks,
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        );
+      }
+
+      // EMPTY RESPONSE
+      if (!snapshot.hasData) {
+        return const Center(
+          child: Text('Tidak ada data bookmark'),
+        );
+      }
+
+      // DATA
+      final bookmarks = snapshot.data!;
+
+      return BookmarkedRecipesCard(
+        items: bookmarks.items,
+        total: bookmarks.total,
+        onOpen: _openBookmarkedRecipe,
+      );
+    },
+  );
+}
+
+
+
 Widget _buildCookingStreak(CookingStreak streak) {
   return Card(
     child: Padding(
@@ -549,6 +633,11 @@ Widget build(BuildContext context) {
       const SizedBox(height: 24),
 
       _buildCookingHistory(),
+
+      // NEW: BOOKMARKED RECIPES
+      const SizedBox(height: 24),
+
+      _buildBookmarkedRecipes(),
     ],
   );
 }
@@ -677,13 +766,21 @@ Widget _buildNutritionTarget() {
 void initState() {
   super.initState();
 
-    _client = http.Client();
+  _client = http.Client();
 
   _api = TrackerApi(client: _client);
+
+  _votingApi = ApiVotingGateway(
+    session: context.read<CookieRequest>(),
+  );
 
   _dashboardFuture = _api.fetchDashboard();
 
   _historyFuture = _api.fetchHistory();
+
+  _bookmarkFuture = _votingApi.fetchBookmarks(
+    BookmarkFilters.empty,
+  );
 
   _loadNutritionTarget();
 }

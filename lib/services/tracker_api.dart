@@ -85,4 +85,60 @@ class TrackerApi {
 
     return null;
   }
+
+// POST Nutrition Target (Create & Update)
+Future<NutritionTarget> saveNutritionTarget({
+  required int protein,
+  required int carbs,
+  required int fat,
+}) async {
+  final response = await client.post(
+    Uri.parse(ApiConfig.nutritionTarget),
+    headers: _headers(),
+    body: jsonEncode({
+      'protein_g': protein,
+      'carbs_g': carbs,
+      'fat_g': fat,
+    }),
+  ).timeout(const Duration(seconds: 15));
+
+  if (response.statusCode == 401 ||
+      response.statusCode == 403) {
+    throw Exception('Akses ditolak. Silakan login kembali.');
+  }
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Gagal menyimpan target (${response.statusCode})',
+    );
+  }
+
+  final data = jsonDecode(
+    utf8.decode(response.bodyBytes),
+  ) as Map<String, dynamic>;
+
+  return NutritionTarget.fromJson(data['target']);
 }
+
+// DELETE Nutrition Target
+Future<void> deleteNutritionTarget() async {
+  final response = await client.delete(
+    Uri.parse(ApiConfig.nutritionTarget),
+    headers: _headers(),
+  ).timeout(const Duration(seconds: 15));
+
+  if (response.statusCode == 401 ||
+      response.statusCode == 403) {
+    throw Exception('Akses ditolak. Silakan login kembali.');
+  }
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Gagal menghapus target (${response.statusCode})',
+    );
+  }
+}
+
+}
+
+

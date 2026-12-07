@@ -4,31 +4,46 @@ import 'package:provider/provider.dart';
 import '../services/auth_state.dart';
 import '../theme/app_theme.dart';
 
+import 'terms_conditions_page.dart';
+import 'privacy_policy_page.dart';
+
 enum _AuthScreen { login, register, profile }
 
 class AuthenticationPage extends StatelessWidget {
   final AuthState? authState;
+  final bool initialRegister;
 
-  const AuthenticationPage({super.key, this.authState});
+  const AuthenticationPage({
+    super.key,
+    this.authState,
+    this.initialRegister = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AuthState>.value(
       value: authState ?? AuthState.instance,
-      child: const _AuthenticationView(),
+      child: _AuthenticationView(
+        initialRegister: initialRegister,
+      ),
     );
   }
 }
 
 class _AuthenticationView extends StatefulWidget {
-  const _AuthenticationView();
+  final bool initialRegister;
+
+  const _AuthenticationView({
+    required this.initialRegister,
+  });
 
   @override
-  State<_AuthenticationView> createState() => _AuthenticationViewState();
+  State<_AuthenticationView> createState() =>
+      _AuthenticationViewState();
 }
 
 class _AuthenticationViewState extends State<_AuthenticationView> {
-  _AuthScreen _screen = _AuthScreen.login;
+  late _AuthScreen _screen;
   bool _checkingSession = true;
   bool _sessionCheckStarted = false;
 
@@ -47,6 +62,15 @@ class _AuthenticationViewState extends State<_AuthenticationView> {
     }
   }
 
+  @override
+  void initState() {
+    super.initState();
+
+    _screen = widget.initialRegister
+        ? _AuthScreen.register
+        : _AuthScreen.login;
+  }
+
   Future<void> _restoreSession() async {
     final auth = context.read<AuthState>();
 
@@ -58,7 +82,11 @@ class _AuthenticationViewState extends State<_AuthenticationView> {
       if (!mounted) return;
 
       setState(() {
-        _screen = auth.isLoggedIn ? _AuthScreen.profile : _AuthScreen.login;
+       _screen = auth.isLoggedIn
+      ? _AuthScreen.profile
+      : widget.initialRegister
+          ? _AuthScreen.register
+          : _AuthScreen.login;
         _checkingSession = false;
       });
     } catch (_) {
@@ -626,24 +654,76 @@ class _RegisterTabState extends State<_RegisterTab> {
                   },
                 ),
                 const SizedBox(height: 12),
-                CheckboxListTile(
-                  value: _agreedToPrivacy,
-                  onChanged: _loading
-                      ? null
-                      : (value) {
-                          setState(() {
-                            _agreedToPrivacy = value ?? false;
-                          });
-                        },
-                  activeColor: AppColors.green,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Saya setuju username dan email saya '
-                    'digunakan untuk pembuatan dan '
-                    'pengelolaan akun OlahRasa.',
-                    style: TextStyle(fontSize: 13),
-                  ),
+                
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _agreedToPrivacy,
+                      activeColor: AppColors.onboardingGreen,
+                      onChanged: _loading
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _agreedToPrivacy = value ?? false;
+                              });
+                            },
+                    ),
+
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Text('I agree to the '),
+
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const TermsConditionsPage(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Terms & Conditions',
+                                style: TextStyle(
+                                  color: AppColors.onboardingGreen,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+
+                            const Text(' and '),
+
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const PrivacyPolicyPage(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Privacy Policy.',
+                                style: TextStyle(
+                                  color: AppColors.onboardingGreen,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 SizedBox(

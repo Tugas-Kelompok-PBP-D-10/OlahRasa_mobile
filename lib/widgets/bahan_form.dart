@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:olahrasa_mobile/theme/app_theme.dart';
 
 class BahanFormCard extends StatefulWidget {
   final String initialName;
@@ -75,7 +76,7 @@ class _BahanFormCardState extends State<BahanFormCard> {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide(
-                    color: const Color(0xFF2E6B5E).withValues(alpha: 0.3),
+                    color: appTheme.colorScheme.primary.withValues(alpha: 0.3),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
@@ -128,7 +129,7 @@ class _BahanFormCardState extends State<BahanFormCard> {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide(
-                    color: const Color(0xFF2E6B5E).withValues(alpha: 0.3),
+                    color: appTheme.colorScheme.primary.withValues(alpha: 0.3),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(

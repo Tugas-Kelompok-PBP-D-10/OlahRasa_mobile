@@ -4,6 +4,7 @@ import 'package:http/browser_client.dart';
 
 import 'package:olahrasa_mobile/models/bahan.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
+import 'package:olahrasa_mobile/theme/app_theme.dart';
 import 'package:olahrasa_mobile/widgets/bahan_form.dart';
 
 class InventoryPage extends StatefulWidget {
@@ -193,7 +194,7 @@ class _InventoryPageState extends State<InventoryPage> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2E6B5E),
+                    backgroundColor: appTheme.colorScheme.primary,
                     foregroundColor: Colors.white,
                   ),
                   onPressed: isSubmitting
@@ -245,19 +246,19 @@ class _InventoryPageState extends State<InventoryPage> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Column(
-        children: [
-          const Text(
-            "Inventori",
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFE0835A),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const Text(
+              "Inventori",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE0835A),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: Center(
+            const SizedBox(height: 16),
+            Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 400),
                 child: Card(
@@ -305,86 +306,85 @@ class _InventoryPageState extends State<InventoryPage> {
                           ),
                         ),
                         const Divider(height: 16),
-                        Expanded(
-                          child: FutureBuilder(
-                            future: bahans,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return const Center(
-                                  child: CircularProgressIndicator(
-                                    color: Color(0xFF2E6B5E),
-                                  ),
-                                );
-                              }
-
-                              if (snapshot.hasError) {
-                                return Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Gagal memuat inventori. ${snapshot.error}',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            color: Colors.redAccent,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        ElevatedButton.icon(
-                                          onPressed: _reload,
-                                          icon: const Icon(Icons.refresh),
-                                          label: const Text('Muat ulang'),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              final items = snapshot.data ?? const <Bahan>[];
-                              if (items.isEmpty) {
-                                return const Center(
-                                  child: Text(
-                                    'Tidak ada bahan dalam inventori.',
-                                    style: TextStyle(color: Colors.grey),
-                                  ),
-                                );
-                              }
-
-                              return RefreshIndicator(
-                                onRefresh: _reload,
-                                color: const Color(0xFF2E6B5E),
-                                child: ListView.separated(
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  itemCount: items.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: 8),
-                                  itemBuilder: (context, index) {
-                                    final bahan = items[index];
-                                    if (_isEditing) {
-                                      return BahanFormCard(
-                                        key: ValueKey(bahan.id),
-                                        initialName: bahan.name,
-                                        initialStock: bahan.stock,
-                                        onDelete: () => _deleteBahan(bahan.id!),
-                                        onChanged:(name, stock) {
-                                          _pendingEdits[bahan.id!] = _BahanDraft(name: name, stock: stock);
-                                        },
-                                      );
-                                    } else {
-                                      return BahanCard(
-                                        bahan,
-                                        onDelete: () => _deleteBahan(bahan.id!),
-                                      );
-                                    }
-                                  },
+                        FutureBuilder(
+                          future: bahans,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFF2E6B5E),
                                 ),
                               );
-                            },
-                          ),
+                            }
+
+                            if (snapshot.hasError) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Gagal memuat inventori. ${snapshot.error}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.redAccent,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ElevatedButton.icon(
+                                        onPressed: _reload,
+                                        icon: const Icon(Icons.refresh),
+                                        label: const Text('Muat ulang'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+
+                            final items = snapshot.data ?? const <Bahan>[];
+                            if (items.isEmpty) {
+                              return const Center(
+                                child: Text(
+                                  'Tidak ada bahan dalam inventori.',
+                                  style: TextStyle(color: Colors.grey),
+                                ),
+                              );
+                            }
+
+                            return RefreshIndicator(
+                              onRefresh: _reload,
+                              color: appTheme.colorScheme.primary,
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: items.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  final bahan = items[index];
+                                  if (_isEditing) {
+                                    return BahanFormCard(
+                                      key: ValueKey(bahan.id),
+                                      initialName: bahan.name,
+                                      initialStock: bahan.stock,
+                                      onDelete: () => _deleteBahan(bahan.id!),
+                                      onChanged:(name, stock) {
+                                        _pendingEdits[bahan.id!] = _BahanDraft(name: name, stock: stock);
+                                      },
+                                    );
+                                  } else {
+                                    return BahanCard(
+                                      bahan,
+                                      onDelete: () => _deleteBahan(bahan.id!),
+                                    );
+                                  }
+                                },
+                              ),
+                            );
+                          },
                         ),
                         IconButton(
                           onPressed: _showAddBahanDialog,
@@ -396,8 +396,8 @@ class _InventoryPageState extends State<InventoryPage> {
                           onPressed: _isSaving ? null : _toggleEditOrSave,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isEditing 
-                              ? const Color(0xFFE0835A)
-                              : const Color(0xFF2E6B5E),
+                              ? appTheme.colorScheme.secondary
+                              : appTheme.colorScheme.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -426,22 +426,22 @@ class _InventoryPageState extends State<InventoryPage> {
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            "Rekomendasi Resep",
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFE0835A),
+            const SizedBox(height: 20),
+            const Text(
+              "Rekomendasi Resep",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE0835A),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            "Coming Soon",
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
+            const SizedBox(height: 4),
+            const Text(
+              "Coming Soon",
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }

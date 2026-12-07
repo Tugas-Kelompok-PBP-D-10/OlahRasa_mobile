@@ -1,21 +1,35 @@
-import '../models/recipe_models.dart';
+class DummyRecipe {
+  const DummyRecipe({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.prepTimeMinutes,
+    required this.isSustainable,
+  });
 
-const List<Recipe> dummyRecipes = [
-  Recipe(
+  final int id;
+  final String title;
+  final String category;
+  final int prepTimeMinutes;
+  final bool isSustainable;
+}
+
+const List<DummyRecipe> dummyRecipes = [
+  DummyRecipe(
     id: 1,
     title: 'Tumis Tempe Kacang Panjang',
     category: 'Plant-Based',
     prepTimeMinutes: 15,
     isSustainable: true,
   ),
-  Recipe(
+  DummyRecipe(
     id: 2,
     title: 'Nasi Goreng Sisa Kemarin',
     category: 'Zero-Waste',
     prepTimeMinutes: 10,
     isSustainable: true,
   ),
-  Recipe(
+  DummyRecipe(
     id: 3,
     title: 'Sup Tahu Sayur Hangat',
     category: 'Budget & Healthy',

@@ -6,24 +6,35 @@ import '../../config/api_config.dart';
 import '../../models/tracker_dashboard.dart';
 import '../../models/cooking_history.dart';
 import '../../models/nutrition_target.dart';
+import 'auth_state.dart';
+
 
 class TrackerApi {
   final http.Client client;
 
   TrackerApi({required this.client});
 
+  Map<String, String> _headers() {
+  final token = AuthState.instance.token;
+
+  if (token == null || token.isEmpty) {
+    throw Exception('Silakan login terlebih dahulu.');
+  }
+
+  return {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    'Authorization': 'Token $token',
+  };
+}
+
   Future<Map<String, dynamic>> _get(String url) async {
     final response = await client.get(
-      Uri.parse(url),
-      headers: {
-        'Accept': 'application/json',
-      },
-    ).timeout(const Duration(seconds: 15));
+    Uri.parse(url),
+    headers: _headers(),
+  ).timeout(const Duration(seconds: 15));
 
 
-  // DEBUG SEMENTARA
-  print('STATUS CODE: ${response.statusCode}');
-  
     if (response.statusCode == 401 ||
         response.statusCode == 403) {
       throw Exception(

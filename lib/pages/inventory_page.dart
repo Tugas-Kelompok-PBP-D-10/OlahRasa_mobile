@@ -3,9 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:olahrasa_mobile/models/bahan.dart';
+import 'package:olahrasa_mobile/models/recipe_models.dart';
+import 'package:olahrasa_mobile/pages/recipe_detail_page.dart';
+import 'package:olahrasa_mobile/pages/recipe_page.dart';
+import 'package:olahrasa_mobile/services/auth_state.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
+import 'package:olahrasa_mobile/services/recipe_api.dart';
 import 'package:olahrasa_mobile/theme/app_theme.dart';
 import 'package:olahrasa_mobile/widgets/bahan_form.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({super.key});
@@ -17,7 +24,10 @@ class InventoryPage extends StatefulWidget {
 class _InventoryPageState extends State<InventoryPage> {
   late final http.Client _client;
   late final InventoriApi api;
+  late final RecipeApi recipeApi;
+  late final String _token;
   late Future<List<Bahan>> bahans;
+  late Future<List<Recipe>> recipes;
   bool _isEditing = false;
   bool _isSaving = false;
   final Map<String, _BahanDraft> _pendingEdits = {};
@@ -27,28 +37,91 @@ class _InventoryPageState extends State<InventoryPage> {
     super.initState();
     _client = http.Client();
     api = InventoriApi(client: _client);
-    try {
-      bahans = api.getBahans();
-    } catch (e) {
-      debugPrint(e.toString());
+    recipeApi = RecipeApi(session: context.read<CookieRequest>());
+
+    final auth = context.read<AuthState>();
+    final token = auth.token;
+    if (auth.isLoggedIn && token != null) {
+      _token = token;
+      bahans = api.getBahans(token: token).catchError((e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Gagal mengambil bahan.')),
+          );
+        }
+        return <Bahan>[];
+      });
+      recipes = getRecipes();
+    } else {
+      bahans = Future.value([]);
+      recipes = Future.value([]);
     }
   }
 
-  Future<void> _reload() async {
-    final future = api.getBahans();
-    setState(() {
-      bahans = future;
-    });
+  Future<List<Recipe>> getRecipes() async {
     try {
-      await future;
+      final query = await buildQuery();
+      if (query.isEmpty) return <Recipe>[];
+      SpoonacularSearchPage recipePage = await recipeApi.searchSpoonacular(query);
+      return recipePage.recipes;
     } catch (e) {
-      debugPrint(e.toString());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengambil resep.')),
+        );
+      }
+      return <Recipe>[];
+    }
+  }
+
+  Future<String> buildQuery() async {
+    final items = await bahans;
+    return items.map((item) => item.name.trim()).join(' ');
+  }
+
+  @override
+  void dispose() {
+    _client.close();
+    super.dispose();
+  }
+
+  void _openDetail(Recipe recipe) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => RecipeDetailPage(
+          recipeId: recipe.id,
+          external: recipe.isExternal,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reload() async {
+    try {
+      final future = api.getBahans(token: _token);
+      await future;
+      if (!mounted) return;
+      setState(() {
+        bahans = future;
+      });
+      final futureRecipes = getRecipes();
+      await futureRecipes;
+      if (!mounted) return;
+      setState(() {
+        recipes = futureRecipes;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal mengambil bahan.')),
+        );
+      }
     }
   }
 
   Future<void> _deleteBahan(String id) async {
     try {
-      await api.deleteBahan(id);
+      await api.deleteBahan(id: id, token: _token);
       _pendingEdits.remove(id);
       await _reload();
       if (!mounted) return;
@@ -62,6 +135,7 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   Future<void> _toggleEditOrSave() async {
+    if (_isSaving) return;
     if (!_isEditing) {
       setState(() {
         _isEditing = true;
@@ -76,11 +150,8 @@ class _InventoryPageState extends State<InventoryPage> {
     }
 
     final hasInvalid = _pendingEdits.values.any(
-      (draft) =>
-          draft.name.isEmpty ||
-          draft.name == '' ||
-          draft.stock == null ||
-          draft.stock! < 1,
+      (draft) => draft.name.trim().isEmpty
+                  || draft.stock == null || draft.stock! < 1
     );
     if (hasInvalid) {
       ScaffoldMessenger.of(context)
@@ -94,8 +165,12 @@ class _InventoryPageState extends State<InventoryPage> {
     try {
       await Future.wait(
         _pendingEdits.entries.map(
-          (entry) =>
-              api.updateBahan(entry.key, entry.value.name, entry.value.stock!),
+          (entry) => api.updateBahan(
+            id: entry.key, 
+            name: entry.value.name.trim(), 
+            stock: entry.value.stock!, 
+            token: _token
+          )
         ),
       );
 
@@ -120,117 +195,120 @@ class _InventoryPageState extends State<InventoryPage> {
     final stockController = TextEditingController();
     bool isSubmitting = false;
 
-    await showDialog(
+    final didAdd = await showDialog<bool>(
       context: context,
-      barrierDismissible: !isSubmitting,
       builder: (dialogContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text(
-                'Tambah Bahan',
-                style: TextStyle(
-                  color: Color(0xFF2E6B5E),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(
-                        style: TextStyle(color: Color(0xFF5F7570)),
-                        'Harap masukkan nama bahan dalam bahasa Inggris.',
-                      ),
-                    ),
-                    TextFormField(
-                      controller: nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama bahan',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Nama bahan tidak boleh kosong';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: stockController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        labelText: 'Stok',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Stok tidak boleh kosong';
-                        }
-                        final parsed = int.tryParse(value.trim());
-                        if (parsed! < 1) {
-                          return 'Stok minimal 1';
-                        }
-                        return null;
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Batal'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: appTheme.colorScheme.primary,
-                    foregroundColor: Colors.white,
+          builder: (_, setDialogState) {
+            return PopScope(
+              canPop: !isSubmitting,
+              child: AlertDialog(
+                title: const Text(
+                  'Tambah Bahan',
+                  style: TextStyle(
+                    color: Color(0xFF2E6B5E),
+                    fontWeight: FontWeight.bold,
                   ),
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          if (!formKey.currentState!.validate()) return;
-
-                          setDialogState(() => isSubmitting = true);
-                          try {
-                            await api.addBahan(
-                              nameController.text.trim(),
-                              int.parse(stockController.text.trim()),
-                            );
-                            if (!dialogContext.mounted) return;
-                            Navigator.of(dialogContext).pop();
-                            _reload(); // Refresh the inventory list
-                          } catch (e) {
-                            setDialogState(() => isSubmitting = false);
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Gagal menambahkan bahan'),
-                              ),
-                            );
-                            formKey.currentState!.reset();
-                          }
-                        },
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Tambah'),
                 ),
-              ],
+                content: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Text(
+                          'Harap masukkan nama bahan dalam bahasa Inggris.',
+                          style: TextStyle(color: Color(0xFF5F7570)),
+                        ),
+                      ),
+                      TextFormField(
+                        controller: nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama bahan',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Nama bahan tidak boleh kosong';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: stockController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: const InputDecoration(
+                          labelText: 'Stok',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Stok tidak boleh kosong';
+                          }
+                          final parsed = int.tryParse(value.trim());
+                          if (parsed == null || parsed < 1) {
+                            return 'Stok minimal 1';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () => Navigator.of(dialogContext).pop(false),
+                    child: const Text('Batal'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: appTheme.colorScheme.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: isSubmitting
+                        ? null
+                        : () async {
+                            if (!formKey.currentState!.validate()) return;
+
+                            setDialogState(() => isSubmitting = true);
+                            try {
+                              await api.addBahan(
+                                name: nameController.text.trim(),
+                                stock: int.parse(stockController.text.trim()),
+                                token: _token,
+                              );
+                              if (!dialogContext.mounted) return;
+                              Navigator.of(dialogContext).pop(true);
+                            } catch (e) {
+                              if (dialogContext.mounted) {
+                                setDialogState(() => isSubmitting = false);
+                              }
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Gagal menambahkan bahan'),
+                                ),
+                              );
+                            }
+                          },
+                    child: isSubmitting
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Tambah'),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -239,10 +317,19 @@ class _InventoryPageState extends State<InventoryPage> {
 
     nameController.dispose();
     stockController.dispose();
+
+    if (didAdd == true && mounted) {
+      await _reload();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!context.read<AuthState>().isLoggedIn) {
+      return Center(
+        child: Text('Silakan login terlebih dahulu untuk melihat Inventori.'),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: SingleChildScrollView(
@@ -444,7 +531,35 @@ class _InventoryPageState extends State<InventoryPage> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text("Coming Soon", style: TextStyle(color: Colors.grey)),
+            FutureBuilder(
+              future: recipes, 
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasData) {
+                  final items = snapshot.data ?? const <Recipe>[];
+                  if (items.isNotEmpty) {
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final recipe = items[index];
+                        return RecipeCard(
+                          recipe: recipe, 
+                          onTap: () => _openDetail(recipe),
+                        );
+                      }, 
+                      itemCount: items.length,
+                    );
+                  } else {
+                    return Text('Tidak ada resep yang cocok.');
+                  }
+                } else {
+                  return Text('Tidak dapat mengambil resep.');
+                }
+              }
+            ),
           ],
         ),
       ),

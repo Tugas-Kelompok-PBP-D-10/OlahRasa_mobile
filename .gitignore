@@ -49,4 +49,3 @@ app.*.map.json
 
 # Generated json_serializable files
 *.g.dart
-!lib/models/bahan.g.dart

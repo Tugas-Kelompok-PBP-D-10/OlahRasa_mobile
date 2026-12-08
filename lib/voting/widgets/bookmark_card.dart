@@ -214,6 +214,7 @@ class _Photo extends StatelessWidget {
           : Image.network(
               item.imageUrl,
               fit: BoxFit.cover,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (context, error, stack) => placeholder,
               loadingBuilder: (context, child, progress) =>
                   progress == null ? child : placeholder,

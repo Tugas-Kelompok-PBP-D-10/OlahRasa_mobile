@@ -38,11 +38,15 @@ class RecipeDetailPage extends StatefulWidget {
     super.key,
     required this.recipeId,
     this.external = false,
+    this.spoonacularId,
+    this.isSpoonacularSearchResult = false,
     this.onRequireLogin,
   });
 
   final int recipeId;
   final bool external;
+  final int? spoonacularId;
+  final bool isSpoonacularSearchResult;
   final VoidCallback? onRequireLogin;
 
   @override
@@ -80,8 +84,10 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       _error = null;
     });
     try {
-      final recipe = widget.external
-          ? await _recipeApi.fetchSpoonacularDetail(widget.recipeId)
+      final recipe = widget.isSpoonacularSearchResult
+          ? await _recipeApi.fetchSpoonacularDetail(
+              widget.spoonacularId ?? widget.recipeId,
+            )
           : await _recipeApi.fetchRecipeDetail(widget.recipeId);
       var cookingCount = 0;
       var votes = const VoteSummary(score: 0);
@@ -203,7 +209,9 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     setState(() => _cookingBusy = true);
     try {
       final response = await _recipeApi.completeCooking(
-        widget.recipeId,
+        widget.external
+            ? (widget.spoonacularId ?? widget.recipeId)
+            : widget.recipeId,
         requestId: generateRequestId(),
         external: widget.external,
       );
@@ -524,6 +532,7 @@ class _RecipeImage extends StatelessWidget {
         height: 220,
         width: double.infinity,
         fit: BoxFit.cover,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         loadingBuilder: (_, child, progress) => progress == null
             ? child
             : Container(

@@ -1,21 +1,38 @@
+import 'package:flutter/foundation.dart';
+
 class ApiConfig {
-  static const String baseUrl = String.fromEnvironment(
+  static const String _apiBaseUrlOverride = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
   );
-
-  static const String authBaseUrl = String.fromEnvironment(
+  static const String _authBaseUrlOverride = String.fromEnvironment(
     'AUTH_API_URL',
-    defaultValue: baseUrl,
   );
 
-  static const String csrfUrl = '$authBaseUrl/api-authentication/v1/csrf/';
+  static String get baseUrl {
+    if (_apiBaseUrlOverride.trim().isNotEmpty) {
+      return _withoutTrailingSlashes(_apiBaseUrlOverride.trim());
+    }
+    if (kIsWeb) return 'http://localhost:8000';
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000';
+    }
+    return 'http://127.0.0.1:8000';
+  }
 
-  static const String recipeList = '$baseUrl/recipe/api/recipes/';
-  static const String spoonacularSearch =
+  static String get authBaseUrl => _authBaseUrlOverride.trim().isEmpty
+      ? baseUrl
+      : _withoutTrailingSlashes(_authBaseUrlOverride.trim());
+
+  static String _withoutTrailingSlashes(String value) =>
+      value.replaceFirst(RegExp(r'/+$'), '');
+
+  static String get csrfUrl => '$authBaseUrl/api-authentication/v1/csrf/';
+
+  static String get recipeList => '$baseUrl/recipe/api/recipes/';
+  static String get spoonacularSearch =>
       '$baseUrl/recipe/api/spoonacular/search/';
-  static const String submitRecipe = '$baseUrl/recipe/api/recipes/submit/';
-  static const String votingBookmarks = '$baseUrl/api-voting/v1/bookmarks/';
+  static String get submitRecipe => '$baseUrl/recipe/api/recipes/submit/';
+  static String get votingBookmarks => '$baseUrl/api-voting/v1/bookmarks/';
 
   static String recipeDetail(int id) => '$baseUrl/recipe/api/recipes/$id/';
 
@@ -40,14 +57,9 @@ class ApiConfig {
   static String recipeBookmark(int id) =>
       '$baseUrl/api-voting/v1/recipes/$id/bookmark/';
 
-  // Buat Tracker dulu ya
-  static const String trackerDashboard = '$baseUrl/tracker/api/dashboard/';
+  static String get trackerDashboard => '$baseUrl/tracker/api/dashboard/';
+  static String get cookingHistory => '$baseUrl/tracker/api/history/';
+  static String get nutritionTarget => '$baseUrl/tracker/api/nutrition-target/';
 
-  static const String cookingHistory = '$baseUrl/tracker/api/history/';
-
-  static const String nutritionTarget =
-      '$baseUrl/tracker/api/nutrition-target/';
-
-  // Inventori
-  static const String inventori = '$baseUrl/api-inventori/v1/inventori/';
+  static String get inventori => '$baseUrl/api-inventori/v1/inventori/';
 }

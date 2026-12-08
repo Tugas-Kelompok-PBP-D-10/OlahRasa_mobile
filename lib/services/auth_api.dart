@@ -1,21 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-const String _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
-
-String _defaultBaseUrl() {
-  if (_configuredBaseUrl.isNotEmpty) {
-    return _configuredBaseUrl;
-  }
-
-  if (kIsWeb) {
-    return 'http://localhost:8000';
-  }
-
-  return 'http://10.0.2.2:8000';
-}
+import '../config/api_config.dart';
 
 class AuthApiException implements Exception {
   final String message;
@@ -33,7 +20,10 @@ class AuthApi {
 
   AuthApi({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
-      baseUrl = (baseUrl ?? _defaultBaseUrl()).replaceFirst(RegExp(r'/$'), '');
+      baseUrl = (baseUrl ?? ApiConfig.authBaseUrl).replaceFirst(
+        RegExp(r'/$'),
+        '',
+      );
 
   Uri _uri(String endpoint) {
     return Uri.parse('$baseUrl/api-authentication/v1/$endpoint/');

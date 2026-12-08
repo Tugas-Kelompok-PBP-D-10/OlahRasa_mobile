@@ -1,10 +1,14 @@
 # OlahRasa Mobile
 **Olah Bahan Sisa, Jadi Suatu Rasa**
 
+Proyek Akhir Pemrograman Berbasis Platform (PBP) — Kelompok D-10
+
 ## 1. Deskripsi Aplikasi
-OlahRasa Mobile merupakan aplikasi berbasis Flutter
-yang dikembangkan sebagai kelanjutan dari proyek
-website OlahRasa pada Proyek Tengah Semester.
+OlahRasa merupakan aplikasi berbasis mobile yang dirancang untuk membantu pengguna, khususnya mahasiswa dan anak kos, dalam menerapkan pola makan sehat, mengelola bahan makanan, serta membangun kebiasaan memasak secara mandiri.
+
+OlahRasa hadir sebagai solusi atas berbagai permasalahan yang sering dihadapi mahasiswa, seperti kesulitan menentukan menu makanan, keterbatasan bahan makanan, kurangnya pemantauan asupan nutrisi, dan ketidakkonsistenan dalam menerapkan pola makan sehat.
+
+Aplikasi ini merupakan pengembangan dari OlahRasa versi website yang sebelumnya dikembangkan pada proyek tengah semester mata kuliah Pemrograman Berbasis Platform. Pada pengembangan versi mobile, OlahRasa menggunakan Flutter sebagai frontend dan Django sebagai backend yang terintegrasi melalui REST API.
 
 ## 2. Anggota Kelompok
 1. 2506657011 - MOHAMMAD ZAKY PRASTIO
@@ -13,7 +17,24 @@ website OlahRasa pada Proyek Tengah Semester.
 4. 2506657384 - VELICIA WILLY
 5. 2506606490 - NARENDRA RAMA PRAWIRA
 
-## 3. Modul dan Pembagian Tugas
+## 3. Tujuan Aplikasi 
+Membantu pengguna menemukan resep makanan sesuai kebutuhan.
+Mempermudah pengelolaan bahan makanan yang tersedia.
+Mendorong kebiasaan memasak secara mandiri.
+Membantu pengguna memantau asupan nutrisi.
+Memberikan motivasi melalui sistem pencapaian dan cooking streak.
+Menyediakan pengalaman pengelolaan pola makan yang praktis dan terintegrasi.
+
+## 4. Target Pengguna 
+OlahRasa ditujukan kepada:
+
+Mahasiswa, khususnya mahasiswa yang tinggal di kos.
+Individu yang ingin menerapkan pola makan sehat.
+Pengguna yang ingin mengelola persediaan bahan makanan.
+Pengguna yang ingin membangun kebiasaan memasak secara konsisten.
+Individu yang ingin memantau asupan nutrisi hariannya melalui aktivitas memasak.
+
+## 5. Modul dan Pembagian Tugas
 
 - Authentication : NAUFAL KHAIRIY ZULKARNAIN SORMIN
 - Inventory : VELICIA WILLY
@@ -21,7 +42,379 @@ website OlahRasa pada Proyek Tengah Semester.
 - Voting & Bookmark : NARENDRA RAMA PRAWIRA
 - Tracker & Achievement : HAFIZA NURUL HIDAYAH
 
-## 4. Dokumentasi proyek sebelumnya
+
+
+## 5.1 Autenthication 
+
+
+
+
+
+
+
+## 5.2 Inventory 
+
+
+## 5.3 Recipe 
+
+
+
+## 5.4 Voting n Bookmark 
+
+
+
+
+## 5.5 Tracker n Achievement (Hafiza Nurul Hidayah)
+Modul Tracker & Achievement membantu pengguna memantau perkembangan kebiasaan memasak, asupan nutrisi, serta pencapaian yang diperoleh selama menggunakan aplikasi.
+
+Fitur utama:
+- Cooking Streak
+Menampilkan jumlah hari memasak berturut-turut dan rekor streak terpanjang.
+
+- Weekly Activity
+Menampilkan aktivitas memasak selama satu minggu, dari Senin hingga Minggu.
+
+- Nutrition Progress
+Menampilkan perkembangan asupan protein, karbohidrat, dan lemak.
+
+- Nutrition Target
+Mengelola target nutrisi mingguan melalui operasi CRUD.
+
+- Cooking History
+Menampilkan riwayat resep yang telah selesai dimasak.
+
+- Achievements
+Menampilkan pencapaian yang diperoleh dan perkembangan menuju pencapaian berikutnya.
+
+- Bookmarked Recipes
+Menampilkan resep yang telah disimpan pengguna pada halaman Tracker.
+
+Tanggung jawab pengembang:
+Mengembangkan antarmuka Tracker & Achievement berdasarkan rancangan UI/UX.
+Mengembangkan REST API Tracker pada backend Django.
+Mengimplementasikan serializer dan model data Flutter.
+Mengintegrasikan cooking streak dan weekly activity dengan backend.
+Mengimplementasikan visualisasi perkembangan nutrisi.
+Mengembangkan CRUD target nutrisi mingguan.
+Mengintegrasikan cooking history dan achievement.
+Mengintegrasikan autentikasi berbasis token pada permintaan API Tracker.
+Mengintegrasikan Complete Cooking dari modul Recipe.
+Mengintegrasikan Bookmarked Recipes dari modul Voting & Bookmark.
+Mengembangkan reusable widgets untuk halaman Tracker.
+Mengimplementasikan loading state, empty state, validasi, dan error handling.
+
+Integrasi antarmodul:
+Ketika pengguna menyelesaikan aktivitas memasak melalui modul Recipe, backend mencatat aktivitas tersebut dan memperbarui data cooking streak, cooking history, nutrition progress, serta achievement sesuai ketentuan yang berlaku.
+
+Modul Tracker juga menggunakan Voting API untuk menampilkan resep yang telah disimpan tanpa membuat sistem bookmark terpisah.
+
+## 6. Struktur Proyek 
+Berikut gambaran struktur direktori utama pada aplikasi Flutter.
+
+OlahRasa_mobile/
+├── .github/
+│   └── workflows/
+│       └── main.yaml
+├── android/
+├── assets/
+│   └── images/
+├── lib/
+│   ├── config/
+│   ├── models/
+│   ├── pages/
+│   ├── services/
+│   ├── theme/
+│   ├── voting/
+│   ├── widgets/
+│   │   └── tracker/
+│   └── main.dart
+├── test/
+├── web/
+├── analysis_options.yaml
+├── pubspec.yaml
+├── pubspec.lock
+└── README.md
+
+Keterangan direktori:
+config/: konfigurasi alamat backend dan endpoint API.
+models/: representasi data yang digunakan aplikasi.
+pages/: halaman utama setiap modul.
+services/: komunikasi API dan pengelolaan state terkait layanan.
+theme/: konfigurasi warna, font, dan tema aplikasi.
+voting/: komponen dan model terkait voting serta bookmark.
+widgets/: komponen antarmuka yang dapat digunakan kembali.
+assets/: penyimpanan logo dan aset visual.
+test/: pengujian otomatis aplikasi.
+.github/workflows/: konfigurasi CI/CD.
+
+## 7. Dokumentasi proyek sebelumnya
 - Website OlahRasa (PWS) :  https://hafiza-nurul-olahrasa.pws.cs.ui.ac.id/
 - Figma OlahRasa : https://www.figma.com/design/EKcWsMfWjaPVRe7VPFysq5/PBP-D-KEL-10--OlahRasa-?node-id=0-1&t=ulklVKoTZ9z7jOvy-1 
 - Repository website : https://github.com/Tugas-Kelompok-PBP-D-10/main
+
+## 8. Progress Mingguan
+Panduan berikut dibagi menjadi tiga tahap pengembangan, mulai dari persiapan proyek hingga integrasi dan deployment.
+
+Minggu 1 — Persiapan Proyek dan Implementasi UI/UX
+
+Target pengembangan:
+
+- Menyiapkan environment Flutter.
+
+- Membagi tugas pengembangan setiap modul.
+
+- Menyiapkan repository dan branch pengembangan.
+
+- Mengimplementasikan rancangan antarmuka.
+
+- Mengembangkan navigasi dan reusable widgets.
+
+Langkah 1: Clone repository Flutter.
+git clone https://github.com/Tugas-Kelompok-PBP-D-10/OlahRasa_mobile.git
+cd OlahRasa_mobile
+
+Langkah 2: Periksa environment Flutter.
+flutter doctor
+
+Langkah 3: Instal dependencies.
+flutter pub get
+
+Langkah 4: Generate file model yang diperlukan.
+dart run build_runner build --delete-conflicting-outputs
+
+Langkah 5: Periksa perangkat yang tersedia.
+flutter devices
+
+Hasil yang diharapkan:
+Environment pengembangan tersedia, dependencies berhasil diinstal, dan struktur antarmuka aplikasi siap dikembangkan.
+
+Minggu 2 — Integrasi Backend dan Autentikasi
+
+Target pengembangan:
+
+- Mengembangkan REST API setiap modul.
+
+- Mengintegrasikan Flutter dengan Django.
+
+- Mengimplementasikan autentikasi berbasis token.
+
+- Mengimplementasikan model data dan JSON parsing.
+
+- Mengembangkan operasi CRUD.
+
+- Menggantikan data sementara dengan data backend.
+
+Langkah 1: Clone repository Django.
+
+git clone https://github.com/Tugas-Kelompok-PBP-D-10/main.git OlahRasa_backend
+cd OlahRasa_backend
+
+Langkah 2: Buat virtual environment.
+
+python -m venv .venv
+
+Aktivasi pada macOS atau Linux:
+
+source .venv/bin/activate
+
+Aktivasi pada Windows:
+
+.venv\Scripts\activate
+
+Langkah 3: Instal dependencies backend.
+
+pip install -r requirements.txt
+
+Langkah 4: Siapkan database.
+
+python manage.py migrate
+python manage.py check
+
+Pastikan konfigurasi environment variable backend telah disiapkan sesuai kebutuhan repository Django. Jangan memasukkan secret key, API key, atau kredensial pribadi ke repository publik.
+
+Langkah 5: Jalankan backend.
+
+python manage.py runserver 8000
+
+Backend dapat diakses melalui:
+
+http://127.0.0.1:8000
+
+Langkah 6: Jalankan frontend.
+
+Buka terminal baru pada direktori OlahRasa_mobile.
+
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+
+Jalankan aplikasi menggunakan Chrome:
+
+flutter run -d chrome \
+  --web-hostname=127.0.0.1 \
+  --web-port=3000 \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
+  --dart-define=AUTH_API_URL=http://127.0.0.1:8000
+
+Pastikan backend mengizinkan origin frontend melalui konfigurasi CORS.
+
+Hasil yang diharapkan:
+
+Pengguna dapat melakukan registrasi, login, dan mengakses fitur yang telah terintegrasi dengan backend.
+
+Minggu 3 — Integrasi Antarmodul, Testing, dan Deployment
+
+Target pengembangan:
+
+- Mengintegrasikan seluruh modul.
+
+- Menyelesaikan integrasi Recipe dengan Tracker.
+
+- Menyelesaikan integrasi Voting & Bookmark.
+
+- Menyempurnakan onboarding dan navigasi.
+
+- Menyelesaikan merge conflict.
+
+- Melakukan pengujian aplikasi.
+
+- Mengimplementasikan CI/CD.
+
+- Menghasilkan APK Android.
+
+Langkah 1: Ambil versi terbaru repository.
+Pastikan tidak terdapat perubahan lokal yang belum disimpan.
+
+git status
+git switch main
+git pull --ff-only origin main
+
+Langkah 2: Perbarui dependencies.
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+
+Langkah 3: Periksa formatting.
+dart format --set-exit-if-changed lib test
+Apabila terdapat file yang belum sesuai format:
+dart format lib test
+
+Langkah 4: Jalankan static analysis.
+flutter analyze
+
+Langkah 5: Jalankan automated testing.
+flutter test
+
+Langkah 6: Jalankan aplikasi dengan backend PWS.
+flutter run -d chrome \
+  --web-hostname=127.0.0.1 \
+  --web-port=3000 \
+  --dart-define=API_BASE_URL=https://hafiza-nurul-olahrasa.pws.cs.ui.ac.id \
+  --dart-define=AUTH_API_URL=https://hafiza-nurul-olahrasa.pws.cs.ui.ac.id
+
+Langkah 7: Build APK Android.
+flutter build apk --release \
+  --dart-define=API_BASE_URL=https://hafiza-nurul-olahrasa.pws.cs.ui.ac.id \
+  --dart-define=AUTH_API_URL=https://hafiza-nurul-olahrasa.pws.cs.ui.ac.id
+
+File APK dapat ditemukan pada:
+build/app/outputs/flutter-apk/app-release.apk
+
+Hasil yang diharapkan:
+Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dijalankan, dan aplikasi dapat dibangun dalam bentuk APK Android.
+
+## 9. Alur Penggunaan Aplikasi
+1. Pengguna membuka aplikasi OlahRasa.
+2. Pengguna diarahkan menuju landing page.
+3. Pengguna melakukan registrasi atau login.
+4. Pengguna masuk ke halaman utama aplikasi.
+5. Pengguna dapat mencari dan melihat detail resep.
+6. Pengguna dapat mengelola persediaan bahan makanan melalui Inventory.
+7. Pengguna dapat memberikan vote dan menyimpan resep melalui Bookmark.
+8. Pengguna menyelesaikan aktivitas memasak melalui Complete Cooking.
+9. Backend mencatat aktivitas memasak pengguna.
+10. Pengguna dapat memantau perkembangan melalui Tracker & Achievement.
+11. Pengguna dapat mengatur target nutrisi mingguan.
+12. Pengguna dapat keluar dari aplikasi melalui fitur logout.
+
+
+## 10. Transparasi Penggunaan AI 
+1.  NAUFAL KHAIRIY ZULKARNAIN SORMIN
+2. VELICIA WILLY
+3. MOHAMMAD ZAKY PRASTIO
+4. NARENDRA RAMA PRAWIRA
+5. HAFIZA NURUL HIDAYAH (Tracker & Achievement)
+#### 1. Tools AI yang Digunakan
+Dalam pengembangan modul Tracker & Achievement, saya menggunakan **OpenAI ChatGPT** sebagai alat bantu pembelajaran dan pengembangan perangkat lunak. Penggunaan AI mencakup pemahaman konsep, penyusunan kode program, integrasi frontend dan backend, debugging, refactoring, serta penyelesaian kendala teknis selama pengembangan aplikasi OlahRasa Mobile.
+
+AI juga digunakan untuk membantu memahami dan menerapkan materi Tutorial Pemrograman Berbasis Platform (PBP), khususnya mengenai Flutter, Django REST Framework, autentikasi, integrasi backend, dan CI/CD.
+
+#### 2. Strategi Prompting
+Strategi prompting yang saya gunakan meliputi:
+- **Context-Based Prompting:** Memberikan konteks berupa kode program yang telah tersedia, struktur direktori, rancangan UI/UX dari Figma, respons JSON dari backend, dan pesan error agar solusi yang diberikan sesuai dengan kondisi proyek.
+- **Iterative Prompting:** Melakukan pengembangan secara bertahap dengan menguji setiap solusi yang diberikan sebelum melanjutkan ke fitur berikutnya.
+- **Task Decomposition:** Membagi pengembangan modul menjadi beberapa tugas kecil, seperti pembuatan model data, integrasi API, pengembangan widget, implementasi CRUD, dan integrasi antarmodul.
+- **Constraint-Based Prompting:** Memberikan batasan agar implementasi tetap mengacu pada tutorial PBP, menggunakan data aktual dari backend, memanfaatkan kode yang sudah tersedia, dan tidak merusak fitur yang telah berfungsi.
+- **Learning-Oriented Prompting:** Meminta penjelasan mengenai fungsi kode, alur komunikasi data, serta alasan penggunaan pendekatan tertentu untuk meningkatkan pemahaman terhadap implementasi program.
+
+#### 3. Contoh Prompt yang Digunakan
+Berikut merupakan beberapa contoh prompt yang diparafrasakan dari proses pengembangan:
+- "Bantu saya mengintegrasikan halaman Tracker dengan REST API Django yang sudah tersedia tanpa menggunakan data dummy."
+- "Apakah data dapat langsung diambil dari API agar tidak perlu melakukan implementasi yang sama sebanyak dua kali?"
+- "Bantu mengimplementasikan CRUD Nutrition Target tanpa mengubah fitur Tracker yang sudah berjalan."
+- "Bantu mengintegrasikan Complete Cooking pada modul Recipe agar aktivitas memasak tercatat pada Tracker."
+- "Gunakan Voting API yang sudah tersedia untuk menampilkan bookmarked recipes pada halaman Tracker."
+- "Bantu membuat struktur navigation bar dan drawer yang reusable."
+- "Bantu mengimplementasikan CI/CD dengan mengikuti konfigurasi yang terdapat pada Tutorial 10 PBP."
+- "Bantu menyelesaikan merge conflict tanpa menghilangkan fitur yang telah dikembangkan anggota kelompok lain."
+
+#### 4. Bagian Pengembangan yang Mendapat Bantuan AI
+Django REST API: Membantu penyusunan endpoint, serializer, permissions, dan pemisahan API views dari web views.
+Model Data Flutter: Membantu implementasi model data Dart dan proses parsing respons JSON.
+Tracker Dashboard: Membantu penyusunan struktur halaman dan reusable widgets berdasarkan rancangan UI/UX.
+Cooking Streak: Membantu integrasi data current streak dan longest streak dari backend.
+Weekly Activity: Membantu implementasi visualisasi aktivitas memasak mingguan.
+Nutrition Progress: Membantu implementasi indikator perkembangan protein, karbohidrat, dan lemak.
+Nutrition Target: Membantu implementasi CRUD, validasi formulir, konfirmasi penghapusan, dan error handling.
+Cooking History: Membantu integrasi dan visualisasi riwayat aktivitas memasak pengguna.
+Achievement: Membantu implementasi tampilan badge, status pencapaian, dan indikator progress.
+Authentication: Membantu integrasi token autentikasi agar data Tracker sesuai dengan pengguna yang sedang login.
+Recipe Integration: Membantu debugging fitur Complete Cooking, autentikasi API, dan pencatatan aktivitas memasak.
+Bookmark Integration: Membantu penggunaan kembali Voting API untuk menampilkan bookmarked recipes pada Tracker.
+Navigation: Membantu refactoring navigation bar, drawer, dan struktur HomeShell yang reusable.
+Onboarding: Membantu implementasi landing page dan alur navigasi menuju halaman login serta registrasi.
+Terms & Conditions dan Privacy Policy: Membantu penyusunan draf konten dan implementasi antarmuka halaman.
+CI/CD: Membantu konfigurasi GitHub Actions berdasarkan Tutorial 10 PBP serta penyelesaian kendala formatting, static analysis, testing, dan build APK.
+Git dan GitHub: Membantu pengelolaan branch, penyusunan commit message, sinkronisasi repository, dan penyelesaian merge conflict.
+Dokumentasi: Membantu penyusunan README dan dokumentasi teknis aplikasi.
+
+#### 5. Kontribusi Pribadi dan Proses Verifikasi
+Meskipun menggunakan bantuan AI dalam proses pengembangan, saya tetap terlibat secara aktif dalam menentukan kebutuhan fitur, menyesuaikan implementasi dengan rancangan UI/UX, mengintegrasikan kode dengan repository kelompok, serta melakukan pengujian secara bertahap.
+
+Kontribusi pribadi saya meliputi:
+- Menentukan kebutuhan dan prioritas pengembangan modul Tracker & Achievement.
+- Menyediakan rancangan UI/UX, kode program, dan respons API sebagai konteks pengembangan.
+- Memilih dan menyesuaikan solusi yang diberikan AI dengan struktur proyek.
+- Mengimplementasikan serta mengintegrasikan kode pada repository OlahRasa.
+- Menjalankan backend Django dan frontend Flutter secara lokal.
+- Melakukan pengujian fitur dan integrasi antarmodul.
+- Mengidentifikasi kendala berdasarkan hasil pengujian aktual.
+- Berkoordinasi dengan anggota kelompok terkait integrasi Authentication, Recipe, dan Voting & Bookmark.
+- Mengelola branch, commit, pull request, serta penyelesaian merge conflict.
+- Melakukan deployment backend dan troubleshooting pipeline CI/CD.
+
+Tidak seluruh solusi yang diberikan AI dapat langsung digunakan. Beberapa kode memerlukan penyesuaian karena adanya perubahan struktur proyek, perbedaan mekanisme autentikasi, perubahan implementasi anggota kelompok lain, serta ketidaksesuaian versi dependencies dan environment pengembangan.
+
+#### 6. Pernyataan Penggunaan AI
+Penggunaan AI dalam pengembangan modul Tracker & Achievement tidak terbatas pada pemberian referensi atau perbaikan sintaks, tetapi juga mencakup pembuatan kode implementasi, penyusunan solusi teknis, debugging, dan refactoring.
+
+AI digunakan sebagai alat bantu untuk meningkatkan efisiensi pengembangan sekaligus mendukung proses pembelajaran. Setiap solusi yang diberikan tetap memerlukan peninjauan, penyesuaian, dan pengujian oleh pengembang.
+
+Saya bertanggung jawab atas pemahaman, implementasi, pemeliharaan, serta verifikasi kode program yang digunakan dalam modul Tracker & Achievement dan fitur pendukung yang menjadi bagian dari kontribusi saya pada proyek OlahRasa Mobile.
+
+### 7. Link AI Chatbot 
+https://chatgpt.com/share/6b17cab7-d0f0-83ec-8ac0-ee2c6bc756c9
+
+
+
+OlahRasa
+Track what you eat, Feel what you gain.
+Dikembangkan oleh Kelompok D-10 sebagai Proyek Akhir Mata Kuliah Pemrograman Berbasis Platform, Semester Gasal 2026/2027.

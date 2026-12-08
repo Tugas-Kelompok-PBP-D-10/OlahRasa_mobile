@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/browser_client.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:olahrasa_mobile/models/bahan.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
@@ -15,7 +15,7 @@ class InventoryPage extends StatefulWidget {
 }
 
 class _InventoryPageState extends State<InventoryPage> {
-  late final BrowserClient _client;
+  late final http.Client _client;
   late final InventoriApi api;
   late Future<List<Bahan>> bahans;
   bool _isEditing = false;
@@ -25,7 +25,7 @@ class _InventoryPageState extends State<InventoryPage> {
   @override
   void initState() {
     super.initState();
-    _client = BrowserClient();
+    _client = http.Client();
     api = InventoriApi(client: _client);
     try {
       bahans = api.getBahans();

@@ -337,10 +337,7 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 
 
 ## 10. Transparasi Penggunaan AI 
-1.  NAUFAL KHAIRIY ZULKARNAIN SORMIN
-2. VELICIA WILLY
-3. MOHAMMAD ZAKY PRASTIO
-4. NARENDRA RAMA PRAWIRA
+
 5. HAFIZA NURUL HIDAYAH (Tracker & Achievement)
 #### 1. Tools AI yang Digunakan
 Dalam pengembangan modul Tracker & Achievement, saya menggunakan **OpenAI ChatGPT** sebagai alat bantu pembelajaran dan pengembangan perangkat lunak. Penggunaan AI mencakup pemahaman konsep, penyusunan kode program, integrasi frontend dan backend, debugging, refactoring, serta penyelesaian kendala teknis selama pengembangan aplikasi OlahRasa Mobile.

@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../widgets/legal_page_layout.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
@@ -9,8 +9,7 @@ class PrivacyPolicyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const LegalPageLayout(
       title: 'Privacy Policy',
-      subtitle:
-          'Understand how your information is used.',
+      subtitle: 'Understand how your information is used.',
       icon: Icons.privacy_tip_outlined,
 
       sections: [

@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class AppMenuItem {
   final String label;
   final IconData icon;
 
-  const AppMenuItem({
-    required this.label,
-    required this.icon,
-  });
+  const AppMenuItem({required this.label, required this.icon});
 }
 
 class AppDrawer extends StatelessWidget {
@@ -47,10 +44,7 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      color: Colors.white,
-                    ),
+                    icon: const Icon(Icons.close, color: Colors.white),
                     onPressed: () {
                       Navigator.pop(context);
                     },
@@ -71,13 +65,9 @@ class AppDrawer extends StatelessWidget {
                     title: Text(item.label),
                     selected: selectedIndex == index,
                     selectedColor: AppColors.green,
-                    selectedTileColor:
-                        AppColors.green.withValues(
-                          alpha: 0.12,
-                        ),
+                    selectedTileColor: AppColors.green.withValues(alpha: 0.12),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     onTap: () {
                       Navigator.pop(context);
@@ -94,10 +84,7 @@ class AppDrawer extends StatelessWidget {
               padding: EdgeInsets.all(16),
               child: Text(
                 'OlahRasa © 2026',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ),
           ],

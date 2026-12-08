@@ -6,11 +6,7 @@ import 'landing_page.dart';
 import 'authentication_page.dart';
 import 'home_shell_page.dart';
 
-enum _OnboardingScreen {
-  landing,
-  login,
-  register,
-}
+enum _OnboardingScreen { landing, login, register }
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -22,8 +18,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   final AuthState _auth = AuthState.instance;
 
-  _OnboardingScreen _screen =
-      _OnboardingScreen.landing;
+  _OnboardingScreen _screen = _OnboardingScreen.landing;
 
   @override
   void initState() {
@@ -76,10 +71,7 @@ class _AuthGateState extends State<AuthGate> {
 
     // LANDING PAGE
     if (_screen == _OnboardingScreen.landing) {
-      return LandingPage(
-        onLogin: _showLogin,
-        onRegister: _showRegister,
-      );
+      return LandingPage(onLogin: _showLogin, onRegister: _showRegister);
     }
 
     // LOGIN DAN REGISTER
@@ -96,8 +88,7 @@ class _AuthGateState extends State<AuthGate> {
       body: SafeArea(
         child: AuthenticationPage(
           key: ValueKey(_screen),
-          initialRegister:
-              _screen == _OnboardingScreen.register,
+          initialRegister: _screen == _OnboardingScreen.register,
         ),
       ),
     );

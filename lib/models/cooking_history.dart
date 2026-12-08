@@ -1,4 +1,3 @@
-
 class CookingHistory {
   final int id;
   final String recipeName;

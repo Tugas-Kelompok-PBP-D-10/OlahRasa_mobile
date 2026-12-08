@@ -333,10 +333,7 @@ class _RecipePageState extends State<RecipePage> {
         for (final recipe in _recipes)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: RecipeCard(
-              recipe: recipe,
-              onTap: () => _openDetail(recipe),
-            ),
+            child: RecipeCard(recipe: recipe, onTap: () => _openDetail(recipe)),
           ),
       ],
     );
@@ -344,7 +341,7 @@ class _RecipePageState extends State<RecipePage> {
 }
 
 class RecipeCard extends StatelessWidget {
-  const RecipeCard({required this.recipe, required this.onTap});
+  const RecipeCard({super.key, required this.recipe, required this.onTap});
 
   final Recipe recipe;
   final VoidCallback onTap;

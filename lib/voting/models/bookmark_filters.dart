@@ -39,14 +39,13 @@ class BookmarkFilters {
     String? source,
     String? vote,
     String? minScore,
-  }) =>
-      BookmarkFilters(
-        query: query ?? this.query,
-        sort: sort ?? this.sort,
-        source: source ?? this.source,
-        vote: vote ?? this.vote,
-        minScore: minScore ?? this.minScore,
-      );
+  }) => BookmarkFilters(
+    query: query ?? this.query,
+    sort: sort ?? this.sort,
+    source: source ?? this.source,
+    vote: vote ?? this.vote,
+    minScore: minScore ?? this.minScore,
+  );
 
   /// Query string untuk GET /api-voting/v1/bookmarks/ (parameter kosong dibuang).
   Map<String, String> toQuery({int page = 1}) {

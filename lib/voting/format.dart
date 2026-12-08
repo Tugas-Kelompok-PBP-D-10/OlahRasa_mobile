@@ -1,8 +1,18 @@
 // lib/voting/format.dart
 
 const List<String> _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
 ];
 
 /// "Disimpan 18 Nov 2026" (sama dengan website). Waktu dikonversi ke zona perangkat.

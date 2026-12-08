@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/browser_client.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:olahrasa_mobile/models/bahan.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
@@ -15,18 +15,17 @@ class InventoryPage extends StatefulWidget {
 }
 
 class _InventoryPageState extends State<InventoryPage> {
-
-  late final BrowserClient _client;
+  late final http.Client _client;
   late final InventoriApi api;
   late Future<List<Bahan>> bahans;
   bool _isEditing = false;
   bool _isSaving = false;
   final Map<String, _BahanDraft> _pendingEdits = {};
-  
+
   @override
   void initState() {
     super.initState();
-    _client = BrowserClient();
+    _client = http.Client();
     api = InventoriApi(client: _client);
     try {
       bahans = api.getBahans();
@@ -53,14 +52,12 @@ class _InventoryPageState extends State<InventoryPage> {
       _pendingEdits.remove(id);
       await _reload();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Bahan berhasil dihapus.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Bahan berhasil dihapus.')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menghapus bahan.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menghapus bahan.')));
     }
   }
 
@@ -79,13 +76,15 @@ class _InventoryPageState extends State<InventoryPage> {
     }
 
     final hasInvalid = _pendingEdits.values.any(
-      (draft) => draft.name.isEmpty || draft.name == ''
-                  || draft.stock == null || draft.stock! < 1
+      (draft) =>
+          draft.name.isEmpty ||
+          draft.name == '' ||
+          draft.stock == null ||
+          draft.stock! < 1,
     );
     if (hasInvalid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pastikan input valid.'))
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Pastikan input valid.')));
       return;
     }
 
@@ -95,7 +94,8 @@ class _InventoryPageState extends State<InventoryPage> {
     try {
       await Future.wait(
         _pendingEdits.entries.map(
-          (entry) => api.updateBahan(entry.key, entry.value.name, entry.value.stock!)
+          (entry) =>
+              api.updateBahan(entry.key, entry.value.name, entry.value.stock!),
         ),
       );
 
@@ -109,9 +109,8 @@ class _InventoryPageState extends State<InventoryPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan perubahan.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menyimpan perubahan.')));
     }
   }
 
@@ -143,11 +142,9 @@ class _InventoryPageState extends State<InventoryPage> {
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
-                        style: TextStyle(
-                          color: Color(0xFF5F7570),
-                        ),
-                        'Harap masukkan nama bahan dalam bahasa Inggris.'
-                        )
+                        style: TextStyle(color: Color(0xFF5F7570)),
+                        'Harap masukkan nama bahan dalam bahasa Inggris.',
+                      ),
                     ),
                     TextFormField(
                       controller: nameController,
@@ -215,7 +212,9 @@ class _InventoryPageState extends State<InventoryPage> {
                             setDialogState(() => isSubmitting = false);
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Gagal menambahkan bahan')),
+                              SnackBar(
+                                content: Text('Gagal menambahkan bahan'),
+                              ),
                             );
                             formKey.currentState!.reset();
                           }
@@ -242,7 +241,7 @@ class _InventoryPageState extends State<InventoryPage> {
     stockController.dispose();
   }
 
- @override
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -371,8 +370,11 @@ class _InventoryPageState extends State<InventoryPage> {
                                       initialName: bahan.name,
                                       initialStock: bahan.stock,
                                       onDelete: () => _deleteBahan(bahan.id!),
-                                      onChanged:(name, stock) {
-                                        _pendingEdits[bahan.id!] = _BahanDraft(name: name, stock: stock);
+                                      onChanged: (name, stock) {
+                                        _pendingEdits[bahan.id!] = _BahanDraft(
+                                          name: name,
+                                          stock: stock,
+                                        );
                                       },
                                     );
                                   } else {
@@ -389,17 +391,23 @@ class _InventoryPageState extends State<InventoryPage> {
                         IconButton(
                           onPressed: _showAddBahanDialog,
                           iconSize: 45,
-                          icon: const Icon(Icons.add_circle, color: Color(0xFF2E6B5E)),
+                          icon: const Icon(
+                            Icons.add_circle,
+                            color: Color(0xFF2E6B5E),
+                          ),
                           tooltip: 'Tambah Bahan',
                         ),
                         ElevatedButton(
                           onPressed: _isSaving ? null : _toggleEditOrSave,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _isEditing 
-                              ? appTheme.colorScheme.secondary
-                              : appTheme.colorScheme.primary,
+                            backgroundColor: _isEditing
+                                ? appTheme.colorScheme.secondary
+                                : appTheme.colorScheme.primary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 14,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15),
                             ),
@@ -410,15 +418,15 @@ class _InventoryPageState extends State<InventoryPage> {
                             ),
                           ),
                           child: _isSaving
-                            ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                            : Text(_isEditing ? 'Selesai' : 'Edit Inventori'),
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(_isEditing ? 'Selesai' : 'Edit Inventori'),
                         ),
                       ],
                     ),
@@ -436,10 +444,7 @@ class _InventoryPageState extends State<InventoryPage> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              "Coming Soon",
-              style: TextStyle(color: Colors.grey),
-            ),
+            const Text("Coming Soon", style: TextStyle(color: Colors.grey)),
           ],
         ),
       ),
@@ -447,15 +452,11 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 }
 
-class BahanCard extends StatelessWidget{
+class BahanCard extends StatelessWidget {
   final Bahan item;
   final VoidCallback? onDelete;
-  
-  const BahanCard(
-    this.item, {
-      super.key,
-      this.onDelete,
-  });
+
+  const BahanCard(this.item, {super.key, this.onDelete});
 
   @override
   Widget build(BuildContext context) {

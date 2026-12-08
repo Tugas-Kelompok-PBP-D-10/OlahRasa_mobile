@@ -1,4 +1,3 @@
-
 class TrackerDashboard {
   final CookingStreak streak;
   final List<WeeklyActivity> week;
@@ -35,16 +34,10 @@ class CookingStreak {
   final int current;
   final int longest;
 
-  CookingStreak({
-    required this.current,
-    required this.longest,
-  });
+  CookingStreak({required this.current, required this.longest});
 
   factory CookingStreak.fromJson(Map<String, dynamic> json) {
-    return CookingStreak(
-      current: json['current'],
-      longest: json['longest'],
-    );
+    return CookingStreak(current: json['current'], longest: json['longest']);
   }
 }
 

@@ -72,8 +72,28 @@ Tugas developer:
 
 ## 5.4 Voting n Bookmark 
 
+Modul Voting & Bookmark memungkinkan pengguna memberi penilaian pada resep dan menyimpan resep yang ingin diakses kembali. Modul ini terintegrasi dengan Authentication untuk otorisasi pengguna, Recipe untuk detail resep, serta Tracker untuk menampilkan resep tersimpan.
 
+Fitur utama:
 
+- **Voting resep:** pengguna dapat memberikan *upvote* atau *downvote*. Menekan pilihan yang sama membatalkan vote, sedangkan memilih arah lain mengganti vote sebelumnya. Skor resep diperbarui langsung setelah respons API diterima.
+- **Moderasi otomatis:** resep komunitas yang mencapai 100 *downvote* dihapus oleh backend; aplikasi menampilkan notifikasi dan memperbarui daftar resep.
+- **Bookmark resep:** pengguna dapat menyimpan atau melepas resep melalui halaman detail. Status bookmark selalu mengikuti data terbaru dari server.
+- **Halaman Bookmark Saya:** menampilkan resep tersimpan, detail ringkas resep, skor vote, serta status resep yang sudah dimasak.
+- **Pencarian dan filter:** bookmark dapat dicari berdasarkan judul, lalu diurutkan berdasarkan terbaru, terlama, atau judul. Pengguna juga dapat memfilter sumber resep, vote pribadi, dan skor minimum.
+- **Pengelolaan bookmark:** bookmark dapat dilepas satu per satu atau seluruhnya setelah konfirmasi. Daftar mendukung pagination, *loading state*, *empty state*, dan penanganan error.
+
+Tanggung jawab pengembang:
+
+1. Mengembangkan halaman detail resep dan Bookmark Saya sesuai rancangan UI/UX.
+2. Mengintegrasikan REST API Voting & Bookmark dengan autentikasi token pada setiap aksi yang memerlukan login.
+3. Mengimplementasikan model data, filter, pagination, serta pembaruan skor dan status bookmark secara langsung pada antarmuka.
+4. Menangani validasi, kondisi login, respons gagal, dan pencegahan aksi ganda ketika request masih berjalan.
+5. Menyediakan komponen *reusable* untuk tombol vote, tombol bookmark, dan kartu bookmark.
+
+Integrasi antarmodul:
+
+Modul ini mengambil detail resep dari Recipe dan hanya mengizinkan pengguna yang sudah login melalui Authentication untuk melakukan vote atau mengubah bookmark. Tracker menggunakan data bookmark yang sama untuk menampilkan resep tersimpan sehingga tidak membuat sistem bookmark terpisah.
 
 ## 5.5 Tracker n Achievement (Hafiza Nurul Hidayah)
 Modul Tracker & Achievement membantu pengguna memantau perkembangan kebiasaan memasak, asupan nutrisi, serta pencapaian yang diperoleh selama menggunakan aplikasi.
@@ -371,7 +391,30 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 
 3. 
 
-4. 
+4. Narendra Rama Prawira (Voting & Bookmark) : 
+
+  Dalam pembuatan modul voting & bookmark, Claude digunakan untuk membantu memberikan panduan dalam pengerjaan, alat bantu pembelajaran, serta diskusi teknis. ChatGPT digunakan untuk memperjelas cara prompting serta membantu membuat documentation.
+
+
+  Prompt Strategy :
+  - Concept Understanding: Meminta penjelasan konsep Flutter dan Dart, seperti widget, state management, proses parsing JSON dari REST API, dll
+  - Code Assistance: Memberikan potongan kode widget, service, atau model yang sedang dikerjakan untuk memperoleh saran implementasi maupun perbaikan pada fitur vote, bookmark, dan halaman Bookmark 
+  - Debugging: Menyertakan pesan error dari `flutter analyze`, debug console, respons API, dan output terminal agar AI dapat membantu mengidentifikasi kemungkinan penyebab masalah
+  - Integration Guidance: Meminta panduan untuk menghubungkan Flutter dengan REST API Django, termasuk pengiriman token autentikasi, pembaruan data setelah request, serta integrasi Voting & Bookmark dengan modul Recipe dan Tracker
+  - UI/UX Guidance: Meminta saran penyusunan *reusable widget*, *loading state*, *empty state*, *error state*, dialog konfirmasi, pencarian, filter, dan pagination agar antarmuka tetap konsisten serta mudah digunakan
+  - Documentation: Menggunakan AI untuk membantu menyusun README Flutter agar struktur proyek, cara menjalankan aplikasi, dan integrasi backend lebih terstruktur dan mudah dipahami
+
+
+  Tautan riwayat chat AI yang digunakan:
+  1. https://claude.ai/share/aa6bde9f-a891-4b1c-9638-c501adb011c2
+  2. https://chatgpt.com/s/cx_6b1823c40f68819181bd092e36c917af
+
+
+  Purpose of AI Usage: 
+  - Mendukung proses pembelajaran dan pemahaman teknis.
+  - Membantu mengidentifikasi serta menyelesaikan masalah selama pengembangan.
+  - Mempermudah proses integrasi antarmodul.
+  - Meningkatkan keterbacaan kode dan dokumentasi.
 
 5. HAFIZA NURUL HIDAYAH (Tracker & Achievement) :
 

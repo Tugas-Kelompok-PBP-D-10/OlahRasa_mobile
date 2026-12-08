@@ -149,6 +149,8 @@ class _RecipePageState extends State<RecipePage> {
         builder: (_) => RecipeDetailPage(
           recipeId: recipe.id,
           external: recipe.isExternal,
+          spoonacularId: recipe.spoonacularId,
+          isSpoonacularSearchResult: recipe.isSpoonacularSearchResult,
           onRequireLogin: widget.onRequireLogin,
         ),
       ),
@@ -341,7 +343,7 @@ class _RecipePageState extends State<RecipePage> {
 }
 
 class RecipeCard extends StatelessWidget {
-  const RecipeCard({required this.recipe, required this.onTap});
+  const RecipeCard({super.key, required this.recipe, required this.onTap});
 
   final Recipe recipe;
   final VoidCallback onTap;
@@ -374,6 +376,7 @@ class RecipeCard extends StatelessWidget {
                 width: double.infinity,
                 height: 170,
                 fit: BoxFit.cover,
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 errorBuilder: (_, _, _) => const _RecipeImagePlaceholder(),
                 loadingBuilder: (_, child, progress) =>
                     progress == null ? child : const _RecipeImagePlaceholder(),

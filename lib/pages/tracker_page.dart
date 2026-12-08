@@ -86,7 +86,7 @@ class _TrackerPageState extends State<_TrackerContent> {
   bool get _hasTarget => _savedProtein != null;
 
   bool _isLoadingTarget = true;
-  final bool _isSaving = false;
+  bool _isSaving = false;
   bool _isEditing = false;
   String? _targetError;
 

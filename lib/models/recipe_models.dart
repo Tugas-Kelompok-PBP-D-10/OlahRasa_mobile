@@ -1,6 +1,7 @@
 class Recipe {
   const Recipe({
     required this.id,
+    this.spoonacularId,
     required this.title,
     this.description = '',
     this.imageUrl = '',
@@ -18,9 +19,11 @@ class Recipe {
     this.ingredients = const [],
     this.instructions = const [],
     this.isExternal = false,
+    this.isSpoonacularSearchResult = false,
   });
 
   final int id;
+  final int? spoonacularId;
   final String title;
   final String description;
   final String imageUrl;
@@ -38,6 +41,7 @@ class Recipe {
   final List<RecipeIngredient> ingredients;
   final List<String> instructions;
   final bool isExternal;
+  final bool isSpoonacularSearchResult;
 
   bool get isCommunity => sourceType == 'local';
 
@@ -56,6 +60,7 @@ class Recipe {
 
     return Recipe(
       id: asInt(json['id']) ?? 0,
+      spoonacularId: asInt(json['spoonacular_id']),
       title: _firstString(json, const ['title']),
       description: _firstString(json, const ['description']),
       imageUrl: _absoluteUrl(image, baseUrl),
@@ -89,6 +94,7 @@ class Recipe {
 
     return Recipe(
       id: asInt(json['id']) ?? 0,
+      spoonacularId: asInt(json['spoonacular_id']) ?? asInt(json['id']),
       title: _firstString(json, const ['title']),
       imageUrl: _absoluteUrl(
         _firstString(json, const ['image', 'image_url', 'imageUrl']),
@@ -100,6 +106,7 @@ class Recipe {
       sourceName: 'Spoonacular',
       protein: asDouble(json['protein']),
       isExternal: true,
+      isSpoonacularSearchResult: true,
     );
   }
 
@@ -142,6 +149,7 @@ class Recipe {
 
     return Recipe(
       id: base.id,
+      spoonacularId: base.spoonacularId ?? (external ? base.id : null),
       title: base.title,
       description: base.description,
       imageUrl: base.imageUrl,
@@ -159,6 +167,7 @@ class Recipe {
       ingredients: base.ingredients,
       instructions: base.instructions,
       isExternal: external || base.sourceType == 'spoonacular',
+      isSpoonacularSearchResult: external,
     );
   }
 }
@@ -262,8 +271,15 @@ String _absoluteUrl(String value, String baseUrl) {
   if (value.isEmpty) return '';
   final uri = Uri.tryParse(value);
   if (uri == null) return '';
-  if (uri.hasScheme) return value;
-  return Uri.parse('$baseUrl/').resolve(value).toString();
+  final resolved = uri.hasScheme
+      ? uri
+      : Uri.tryParse('$baseUrl/')?.resolveUri(uri);
+  if (resolved == null ||
+      !{'http', 'https'}.contains(resolved.scheme.toLowerCase()) ||
+      resolved.host.isEmpty) {
+    return '';
+  }
+  return resolved.toString();
 }
 
 String _formatNumber(double value) =>

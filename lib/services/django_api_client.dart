@@ -27,9 +27,11 @@ class DjangoApiClient {
   DjangoApiClient({
     required this.session,
     http.Client? client,
-    this.baseUrl = ApiConfig.baseUrl,
-    this.csrfUrl = ApiConfig.csrfUrl,
-  }) : _client = client ?? _sharedClient;
+    String? baseUrl,
+    String? csrfUrl,
+  }) : _client = client ?? _sharedClient,
+       baseUrl = baseUrl ?? ApiConfig.baseUrl,
+       csrfUrl = csrfUrl ?? ApiConfig.csrfUrl;
 
   static final http.Client _sharedClient = http.Client();
 

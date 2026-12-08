@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -23,10 +22,7 @@ final ThemeData appTheme = ThemeData(
   ),
 
   textTheme: TextTheme(
-    headlineLarge: GoogleFonts.sen(
-      fontSize: 28,
-      fontWeight: FontWeight.w800,
-    ),
+    headlineLarge: GoogleFonts.sen(fontSize: 28, fontWeight: FontWeight.w800),
 
     titleLarge: GoogleFonts.sen(
       fontSize: 18,
@@ -34,40 +30,19 @@ final ThemeData appTheme = ThemeData(
       color: AppColors.green,
     ),
 
-    titleMedium: GoogleFonts.sen(
-      fontSize: 15,
-      fontWeight: FontWeight.w800,
-    ),
+    titleMedium: GoogleFonts.sen(fontSize: 15, fontWeight: FontWeight.w800),
 
-    bodyLarge: GoogleFonts.sen(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
-    ),
+    bodyLarge: GoogleFonts.sen(fontSize: 15, fontWeight: FontWeight.w600),
 
-    bodyMedium: GoogleFonts.sen(
-      fontSize: 13,
-      fontWeight: FontWeight.w400,
-    ),
+    bodyMedium: GoogleFonts.sen(fontSize: 13, fontWeight: FontWeight.w400),
 
-    bodySmall: GoogleFonts.sen(
-      fontSize: 11,
-      fontWeight: FontWeight.w400,
-    ),
+    bodySmall: GoogleFonts.sen(fontSize: 11, fontWeight: FontWeight.w400),
 
-    labelLarge: GoogleFonts.sen(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
-    ),
+    labelLarge: GoogleFonts.sen(fontSize: 13, fontWeight: FontWeight.w700),
 
-    labelMedium: GoogleFonts.sen(
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-    ),
+    labelMedium: GoogleFonts.sen(fontSize: 11, fontWeight: FontWeight.w700),
 
-    labelSmall: GoogleFonts.sen(
-      fontSize: 10,
-      fontWeight: FontWeight.w700,
-    ),
+    labelSmall: GoogleFonts.sen(fontSize: 10, fontWeight: FontWeight.w700),
   ),
 
   appBarTheme: AppBarTheme(

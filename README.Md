@@ -1,3 +1,5 @@
+[![CI](https://github.com/Tugas-Kelompok-PBP-D-10/OlahRasa_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/Tugas-Kelompok-PBP-D-10/OlahRasa_mobile/actions/workflows/main.yaml)
+
 # OlahRasa Mobile
 **Olah Bahan Sisa, Jadi Suatu Rasa**
 

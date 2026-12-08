@@ -89,8 +89,12 @@ class _InventoryPageState extends State<InventoryPage> {
   void _openDetail(Recipe recipe) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            RecipeDetailPage(recipeId: recipe.id, external: recipe.isExternal),
+        builder: (_) => RecipeDetailPage(
+          recipeId: recipe.id,
+          external: recipe.isExternal,
+          spoonacularId: recipe.spoonacularId,
+          isSpoonacularSearchResult: recipe.isSpoonacularSearchResult,
+        ),
       ),
     );
   }

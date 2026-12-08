@@ -1,6 +1,5 @@
 // lib/voting/models/vote_summary.dart
 
-/// Ringkasan vote satu resep (respons /api-voting/v1/recipes/<id>/vote/).
 class VoteSummary {
   const VoteSummary({
     required this.score,

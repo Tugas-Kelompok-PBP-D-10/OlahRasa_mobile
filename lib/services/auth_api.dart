@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../config/api_config.dart';
-
 const String _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
 
 String _defaultBaseUrl() {

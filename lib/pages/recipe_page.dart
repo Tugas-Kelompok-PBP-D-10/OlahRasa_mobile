@@ -341,7 +341,7 @@ class _RecipePageState extends State<RecipePage> {
 }
 
 class RecipeCard extends StatelessWidget {
-  const RecipeCard({required this.recipe, required this.onTap});
+  const RecipeCard({super.key, required this.recipe, required this.onTap});
 
   final Recipe recipe;
   final VoidCallback onTap;

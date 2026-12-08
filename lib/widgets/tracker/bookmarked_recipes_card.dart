@@ -111,7 +111,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
                       width: 64,
                       height: 64,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _placeholder(),
+                      errorBuilder: (_, _, _) => _placeholder(),
                     ),
             ),
             const SizedBox(width: 12),

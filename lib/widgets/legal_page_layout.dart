@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class LegalSection {
   final String title;
   final String content;
 
-  const LegalSection({
-    required this.title,
-    required this.content,
-  });
+  const LegalSection({required this.title, required this.content});
 }
 
 class LegalPageLayout extends StatelessWidget {
@@ -43,18 +40,11 @@ class LegalPageLayout extends StatelessWidget {
           Container(
             width: double.infinity,
             color: AppColors.onboardingGreen,
-            padding: const EdgeInsets.fromLTRB(
-              24, 12, 24, 32,
-            ),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  icon,
-                  color: Colors.white,
-                  size: 42,
-                ),
+                Icon(icon, color: Colors.white, size: 42),
 
                 const SizedBox(height: 16),
 
@@ -71,10 +61,7 @@ class LegalPageLayout extends StatelessWidget {
 
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],
             ),
@@ -84,33 +71,26 @@ class LegalPageLayout extends StatelessWidget {
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 720,
-                ),
+                constraints: const BoxConstraints(maxWidth: 720),
                 child: ListView.separated(
                   padding: const EdgeInsets.all(24),
 
                   itemCount: sections.length + 1,
 
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: 32),
+                  separatorBuilder: (_, _) => const Divider(height: 32),
 
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return const Text(
                         'Last updated: 7 December 2026',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       );
                     }
 
                     final section = sections[index - 1];
 
                     return Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '${index.toString().padLeft(2, '0')}. '
@@ -153,19 +133,15 @@ class LegalPageLayout extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor:
-                        AppColors.onboardingOrange,
+                    backgroundColor: AppColors.onboardingOrange,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: const Text(
                     'BACK',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

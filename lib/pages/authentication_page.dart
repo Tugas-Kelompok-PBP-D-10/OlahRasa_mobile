@@ -23,9 +23,7 @@ class AuthenticationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AuthState>.value(
       value: authState ?? AuthState.instance,
-      child: _AuthenticationView(
-        initialRegister: initialRegister,
-      ),
+      child: _AuthenticationView(initialRegister: initialRegister),
     );
   }
 }
@@ -33,13 +31,10 @@ class AuthenticationPage extends StatelessWidget {
 class _AuthenticationView extends StatefulWidget {
   final bool initialRegister;
 
-  const _AuthenticationView({
-    required this.initialRegister,
-  });
+  const _AuthenticationView({required this.initialRegister});
 
   @override
-  State<_AuthenticationView> createState() =>
-      _AuthenticationViewState();
+  State<_AuthenticationView> createState() => _AuthenticationViewState();
 }
 
 class _AuthenticationViewState extends State<_AuthenticationView> {
@@ -66,9 +61,7 @@ class _AuthenticationViewState extends State<_AuthenticationView> {
   void initState() {
     super.initState();
 
-    _screen = widget.initialRegister
-        ? _AuthScreen.register
-        : _AuthScreen.login;
+    _screen = widget.initialRegister ? _AuthScreen.register : _AuthScreen.login;
   }
 
   Future<void> _restoreSession() async {
@@ -82,11 +75,11 @@ class _AuthenticationViewState extends State<_AuthenticationView> {
       if (!mounted) return;
 
       setState(() {
-       _screen = auth.isLoggedIn
-      ? _AuthScreen.profile
-      : widget.initialRegister
-          ? _AuthScreen.register
-          : _AuthScreen.login;
+        _screen = auth.isLoggedIn
+            ? _AuthScreen.profile
+            : widget.initialRegister
+            ? _AuthScreen.register
+            : _AuthScreen.login;
         _checkingSession = false;
       });
     } catch (_) {
@@ -654,7 +647,7 @@ class _RegisterTabState extends State<_RegisterTab> {
                   },
                 ),
                 const SizedBox(height: 12),
-                
+
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -683,8 +676,7 @@ class _RegisterTabState extends State<_RegisterTab> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        const TermsConditionsPage(),
+                                    builder: (_) => const TermsConditionsPage(),
                                   ),
                                 );
                               },
@@ -705,8 +697,7 @@ class _RegisterTabState extends State<_RegisterTab> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        const PrivacyPolicyPage(),
+                                    builder: (_) => const PrivacyPolicyPage(),
                                   ),
                                 );
                               },

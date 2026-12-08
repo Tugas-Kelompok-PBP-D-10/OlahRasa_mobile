@@ -29,15 +29,16 @@ class VotePill extends StatelessWidget {
     final Color background = summary.isUp
         ? VotingColors.up
         : summary.isDown
-            ? VotingColors.down
-            : Colors.transparent;
+        ? VotingColors.down
+        : Colors.transparent;
     final Color border = summary.isUp
         ? VotingColors.up
         : summary.isDown
-            ? VotingColors.down
-            : VotingColors.ink;
-    final Color foreground =
-        (summary.isUp || summary.isDown) ? Colors.white : VotingColors.ink;
+        ? VotingColors.down
+        : VotingColors.ink;
+    final Color foreground = (summary.isUp || summary.isDown)
+        ? Colors.white
+        : VotingColors.ink;
 
     return Opacity(
       opacity: busy ? 0.6 : 1,

@@ -122,7 +122,10 @@ class BookmarkCard extends StatelessWidget {
           onTap: onOpen,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [_Photo(item: item), content],
+            children: [
+              _Photo(item: item),
+              content,
+            ],
           ),
         ),
       ),
@@ -145,10 +148,12 @@ class BookmarkCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          openable ? tappableArea : Tooltip(
-            message: 'Resep ini sudah tidak ditampilkan di katalog',
-            child: tappableArea,
-          ),
+          openable
+              ? tappableArea
+              : Tooltip(
+                  message: 'Resep ini sudah tidak ditampilkan di katalog',
+                  child: tappableArea,
+                ),
           Container(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
             decoration: const BoxDecoration(
@@ -246,7 +251,11 @@ class _Badge extends StatelessWidget {
 
 /// "✓ Dilihat" / "✓ Sudah dimasak": satu baris sendiri, lebar sebatas isi, jarak bawah 6.
 class _StatusChip extends StatelessWidget {
-  const _StatusChip(this.text, {required this.background, required this.foreground});
+  const _StatusChip(
+    this.text, {
+    required this.background,
+    required this.foreground,
+  });
 
   final String text;
   final Color background;

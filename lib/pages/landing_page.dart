@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class LandingPage extends StatelessWidget {
@@ -21,9 +21,7 @@ class LandingPage extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(28),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 400,
-              ),
+              constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -79,12 +77,10 @@ class LandingPage extends StatelessWidget {
                     child: FilledButton(
                       onPressed: onRegister,
                       style: FilledButton.styleFrom(
-                        backgroundColor:
-                            AppColors.onboardingOrange,
+                        backgroundColor: AppColors.onboardingOrange,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(
@@ -107,13 +103,9 @@ class LandingPage extends StatelessWidget {
                       onPressed: onLogin,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
-                        side: const BorderSide(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        side: const BorderSide(color: Colors.white, width: 1.5),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       child: const Text(

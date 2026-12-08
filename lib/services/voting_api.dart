@@ -156,10 +156,7 @@ class VotingApi implements VotingGateway {
 
   @override
   Future<bool> toggleBookmark(int recipeId) async {
-    final response = await _request(
-      'POST',
-      ApiConfig.recipeBookmark(recipeId),
-    );
+    final response = await _request('POST', ApiConfig.recipeBookmark(recipeId));
     if (response is! Map || response['bookmarked'] is! bool) {
       throw VotingException('Status bookmark dari server tidak sesuai.');
     }

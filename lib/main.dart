@@ -1,9 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:olahrasa_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
-import 'pages/home_shell_page.dart';
+import 'pages/auth_gate.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -28,7 +29,7 @@ class OlahRasaMobileApp extends StatelessWidget {
         title: 'OlahRasa Mobile',
         debugShowCheckedModeBanner: false,
         theme: appTheme,
-        home: const HomeShellPage(),
+        home: const AuthGate(),
       ),
     );
   }

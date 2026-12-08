@@ -17,6 +17,8 @@ String _defaultBaseUrl() {
   return 'http://10.0.2.2:8000';
 }
 
+import '../config/api_config.dart';
+
 class AuthApiException implements Exception {
   final String message;
   final int? statusCode;

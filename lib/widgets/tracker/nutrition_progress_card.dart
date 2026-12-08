@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../../models/tracker_dashboard.dart';
 import '../../theme/app_theme.dart';
 
 class NutritionProgressCard extends StatelessWidget {
   final List<NutritionProgress> nutrients;
 
-  const NutritionProgressCard({
-    super.key,
-    required this.nutrients,
-  });
+  const NutritionProgressCard({super.key, required this.nutrients});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +26,7 @@ class NutritionProgressCard extends StatelessWidget {
 
         const Text(
           'Track your weekly nutrition intake',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey),
         ),
 
         const SizedBox(height: 16),
@@ -43,9 +37,7 @@ class NutritionProgressCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: nutrients.map((nutrient) {
-              return Expanded(
-                child: _buildNutrientCard(nutrient),
-              );
+              return Expanded(child: _buildNutrientCard(nutrient));
             }).toList(),
           ),
       ],
@@ -55,47 +47,32 @@ class NutritionProgressCard extends StatelessWidget {
   Widget _buildNutrientCard(NutritionProgress nutrient) {
     final color = _getColor(nutrient.name);
 
-    final hasTarget =
-        nutrient.target != null && nutrient.target! > 0;
+    final hasTarget = nutrient.target != null && nutrient.target! > 0;
 
     final progress = hasTarget
-        ? ((nutrient.percent ?? 0) / 100)
-            .clamp(0.0, 1.0)
-            .toDouble()
+        ? ((nutrient.percent ?? 0) / 100).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.symmetric(horizontal: 4),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 16,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Column(
           children: [
-            Icon(
-              _getIcon(nutrient.name),
-              color: color,
-              size: 24,
-            ),
+            Icon(_getIcon(nutrient.name), color: color, size: 24),
 
             const SizedBox(height: 8),
 
             Text(
               nutrient.name,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 16),
 
             ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 76,
-              ),
+              constraints: const BoxConstraints(maxWidth: 76),
               child: AspectRatio(
                 aspectRatio: 1,
                 child: Stack(
@@ -105,8 +82,7 @@ class NutritionProgressCard extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 7,
-                        backgroundColor:
-                            const Color(0xFFE8ECE9),
+                        backgroundColor: const Color(0xFFE8ECE9),
                         color: color,
                       ),
                     ),
@@ -145,10 +121,7 @@ class NutritionProgressCard extends StatelessWidget {
                   ? 'of ${nutrient.target} ${nutrient.unit}'
                   : 'No target set',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
         ),
@@ -157,20 +130,20 @@ class NutritionProgressCard extends StatelessWidget {
   }
 
   Color _getColor(String name) {
-  switch (name.toLowerCase()) {
-    case 'protein':
-      return AppColors.green;
+    switch (name.toLowerCase()) {
+      case 'protein':
+        return AppColors.green;
 
-    case 'carbs':
-      return AppColors.orange;
+      case 'carbs':
+        return AppColors.orange;
 
-    case 'fat':
-      return const Color(0xFFD6B645);
+      case 'fat':
+        return const Color(0xFFD6B645);
 
-    default:
-      return AppColors.green;
+      default:
+        return AppColors.green;
+    }
   }
-}
 
   IconData _getIcon(String name) {
     switch (name.toLowerCase()) {

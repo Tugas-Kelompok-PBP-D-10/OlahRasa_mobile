@@ -38,20 +38,20 @@ class BookmarkItem {
   bool get isCommunity => source == 'community';
 
   BookmarkItem withVotes(VoteSummary next) => BookmarkItem(
-        id: id,
-        recipeId: recipeId,
-        title: title,
-        savedAt: savedAt,
-        source: source,
-        imageUrl: imageUrl,
-        votes: next,
-        preparationTime: preparationTime,
-        cookingTime: cookingTime,
-        servings: servings,
-        isPublished: isPublished,
-        viewed: viewed,
-        completed: completed,
-      );
+    id: id,
+    recipeId: recipeId,
+    title: title,
+    savedAt: savedAt,
+    source: source,
+    imageUrl: imageUrl,
+    votes: next,
+    preparationTime: preparationTime,
+    cookingTime: cookingTime,
+    servings: servings,
+    isPublished: isPublished,
+    viewed: viewed,
+    completed: completed,
+  );
 
   factory BookmarkItem.fromJson(Map<String, dynamic> json) {
     int? optInt(Object? v) => v is num ? v.toInt() : null;
@@ -90,11 +90,11 @@ class PageInfo {
   final bool hasNext;
 
   factory PageInfo.fromJson(Map<String, dynamic> json) => PageInfo(
-        page: (json['page'] as num?)?.toInt() ?? 1,
-        numPages: (json['num_pages'] as num?)?.toInt() ?? 1,
-        hasPrevious: json['has_previous'] == true,
-        hasNext: json['has_next'] == true,
-      );
+    page: (json['page'] as num?)?.toInt() ?? 1,
+    numPages: (json['num_pages'] as num?)?.toInt() ?? 1,
+    hasPrevious: json['has_previous'] == true,
+    hasNext: json['has_next'] == true,
+  );
 }
 
 /// Seluruh respons daftar bookmark.
@@ -121,9 +121,9 @@ class BookmarkListResult {
     return BookmarkListResult(
       items: rawItems is List
           ? rawItems
-              .whereType<Map<String, dynamic>>()
-              .map(BookmarkItem.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(BookmarkItem.fromJson)
+                .toList()
           : const [],
       pagination: pagination is Map<String, dynamic>
           ? PageInfo.fromJson(pagination)

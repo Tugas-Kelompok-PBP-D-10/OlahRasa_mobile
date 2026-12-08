@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../models/tracker_dashboard.dart';
 import '../../theme/app_theme.dart';
 
@@ -47,9 +47,7 @@ class AchievementCard extends StatelessWidget {
 
         Text(
           'Unlock badges by cooking consistently.',
-          style: text.bodyMedium?.copyWith(
-            color: Colors.grey,
-          ),
+          style: text.bodyMedium?.copyWith(color: Colors.grey),
         ),
 
         const SizedBox(height: 16),
@@ -59,15 +57,11 @@ class AchievementCard extends StatelessWidget {
           const Card(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: Center(
-                child: Text('Belum ada achievement'),
-              ),
+              child: Center(child: Text('Belum ada achievement')),
             ),
           )
         else
-          ...badges.map(
-            (badge) => _buildBadgeItem(context, badge),
-          ),
+          ...badges.map((badge) => _buildBadgeItem(context, badge)),
       ],
     );
   }
@@ -90,14 +84,10 @@ class AchievementCard extends StatelessWidget {
   }
 
   // BADGE ITEM
-  Widget _buildBadgeItem(
-    BuildContext context,
-    AchievementBadge badge,
-  ) {
+  Widget _buildBadgeItem(BuildContext context, AchievementBadge badge) {
     final text = Theme.of(context).textTheme;
 
-    final progress =
-        badge.progress.clamp(0, 100).toDouble();
+    final progress = badge.progress.clamp(0, 100).toDouble();
 
     final Color iconColor = badge.earned
         ? const Color(0xFFD6A332)
@@ -114,9 +104,7 @@ class AchievementCard extends StatelessWidget {
 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(
-          color: Color(0xFFECE7E2),
-        ),
+        side: const BorderSide(color: Color(0xFFECE7E2)),
       ),
 
       child: Padding(
@@ -150,8 +138,7 @@ class AchievementCard extends StatelessWidget {
             // BADGE INFORMATION
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   Row(
@@ -167,13 +154,9 @@ class AchievementCard extends StatelessWidget {
                       ),
 
                       Icon(
-                        badge.earned
-                            ? Icons.check_circle
-                            : Icons.lock_outline,
+                        badge.earned ? Icons.check_circle : Icons.lock_outline,
 
-                        color: badge.earned
-                            ? AppColors.green
-                            : Colors.grey,
+                        color: badge.earned ? AppColors.green : Colors.grey,
 
                         size: 18,
                       ),
@@ -184,9 +167,7 @@ class AchievementCard extends StatelessWidget {
 
                   Text(
                     badge.description,
-                    style: text.bodySmall?.copyWith(
-                      color: Colors.grey,
-                    ),
+                    style: text.bodySmall?.copyWith(color: Colors.grey),
                   ),
 
                   const SizedBox(height: 12),
@@ -196,17 +177,14 @@ class AchievementCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(10),
 
                           child: LinearProgressIndicator(
                             value: progress / 100,
                             minHeight: 7,
-                            backgroundColor:
-                                const Color(0xFFECE7E2),
+                            backgroundColor: const Color(0xFFECE7E2),
 
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(
+                            valueColor: AlwaysStoppedAnimation<Color>(
                               progressColor,
                             ),
                           ),
@@ -217,9 +195,7 @@ class AchievementCard extends StatelessWidget {
 
                       Text(
                         '${progress.toInt()}%',
-                        style: text.labelMedium?.copyWith(
-                          color: progressColor,
-                        ),
+                        style: text.labelMedium?.copyWith(color: progressColor),
                       ),
                     ],
                   ),

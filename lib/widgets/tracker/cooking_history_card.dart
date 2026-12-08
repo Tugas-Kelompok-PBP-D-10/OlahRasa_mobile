@@ -1,15 +1,12 @@
-
 import 'package:flutter/material.dart';
+
 import '../../models/cooking_history.dart';
 import '../../theme/app_theme.dart';
 
 class CookingHistoryCard extends StatelessWidget {
   final List<CookingHistory> history;
 
-  const CookingHistoryCard({
-    super.key,
-    required this.history,
-  });
+  const CookingHistoryCard({super.key, required this.history});
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +27,7 @@ class CookingHistoryCard extends StatelessWidget {
 
         Text(
           'Your latest cooking activities',
-          style: text.bodyMedium?.copyWith(
-            color: Colors.grey,
-          ),
+          style: text.bodyMedium?.copyWith(color: Colors.grey),
         ),
 
         const SizedBox(height: 16),
@@ -44,33 +39,21 @@ class CookingHistoryCard extends StatelessWidget {
               child: Center(
                 child: Column(
                   children: [
-                    const Icon(
-                      Icons.history,
-                      size: 36,
-                      color: Colors.grey,
-                    ),
+                    const Icon(Icons.history, size: 36, color: Colors.grey),
                     const SizedBox(height: 8),
-                    Text(
-                      'Belum ada riwayat memasak',
-                      style: text.bodyMedium,
-                    ),
+                    Text('Belum ada riwayat memasak', style: text.bodyMedium),
                   ],
                 ),
               ),
             ),
           )
         else
-          ...history.map(
-            (item) => _buildHistoryItem(context, item),
-          ),
+          ...history.map((item) => _buildHistoryItem(context, item)),
       ],
     );
   }
 
-  Widget _buildHistoryItem(
-    BuildContext context,
-    CookingHistory item,
-  ) {
+  Widget _buildHistoryItem(BuildContext context, CookingHistory item) {
     final text = Theme.of(context).textTheme;
 
     final date = MaterialLocalizations.of(context)
@@ -83,9 +66,7 @@ class CookingHistoryCard extends StatelessWidget {
 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(
-          color: Color(0xFFECE7E2),
-        ),
+        side: const BorderSide(color: Color(0xFFECE7E2)),
       ),
 
       child: Padding(
@@ -126,9 +107,7 @@ class CookingHistoryCard extends StatelessWidget {
 
                   Text(
                     date,
-                    style: text.bodySmall?.copyWith(
-                      color: Colors.grey,
-                    ),
+                    style: text.bodySmall?.copyWith(color: Colors.grey),
                   ),
 
                   const SizedBox(height: 6),
@@ -147,9 +126,7 @@ class CookingHistoryCard extends StatelessWidget {
 
                   Text(
                     '${item.calories} kcal',
-                    style: text.bodySmall?.copyWith(
-                      color: Colors.grey,
-                    ),
+                    style: text.bodySmall?.copyWith(color: Colors.grey),
                   ),
                 ],
               ),
@@ -158,10 +135,7 @@ class CookingHistoryCard extends StatelessWidget {
             const SizedBox(width: 8),
 
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFFE8F1E8),
                 borderRadius: BorderRadius.circular(20),

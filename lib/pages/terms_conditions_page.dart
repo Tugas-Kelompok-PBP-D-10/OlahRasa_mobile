@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../widgets/legal_page_layout.dart';
 
 class TermsConditionsPage extends StatelessWidget {
@@ -9,8 +9,7 @@ class TermsConditionsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const LegalPageLayout(
       title: 'Terms & Conditions',
-      subtitle:
-          'Know your rights and responsibilities.',
+      subtitle: 'Know your rights and responsibilities.',
       icon: Icons.description_outlined,
 
       sections: [

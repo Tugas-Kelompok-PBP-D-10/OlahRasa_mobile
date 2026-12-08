@@ -17,12 +17,8 @@ class OlahRasaMobileApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<CookieRequest>(
-          create: (_) => CookieRequest(),
-        ),
-        ChangeNotifierProvider<AuthState>.value(
-          value:  AuthState.instance,
-        ),
+        Provider<CookieRequest>(create: (_) => CookieRequest()),
+        ChangeNotifierProvider<AuthState>.value(value: AuthState.instance),
       ],
       child: MaterialApp(
         title: 'OlahRasa Mobile',

@@ -62,13 +62,14 @@ class _InventoryPageState extends State<InventoryPage> {
     try {
       final query = await buildQuery();
       if (query.isEmpty) return <Recipe>[];
-      SpoonacularSearchPage recipePage = await recipeApi.searchSpoonacular(query);
+      SpoonacularSearchPage recipePage = await recipeApi.searchSpoonacular(
+        query,
+      );
       return recipePage.recipes;
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengambil resep.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal mengambil resep.')));
       }
       return <Recipe>[];
     }
@@ -88,10 +89,8 @@ class _InventoryPageState extends State<InventoryPage> {
   void _openDetail(Recipe recipe) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => RecipeDetailPage(
-          recipeId: recipe.id,
-          external: recipe.isExternal,
-        ),
+        builder: (_) =>
+            RecipeDetailPage(recipeId: recipe.id, external: recipe.isExternal),
       ),
     );
   }
@@ -112,9 +111,8 @@ class _InventoryPageState extends State<InventoryPage> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal mengambil bahan.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal mengambil bahan.')));
       }
     }
   }
@@ -150,8 +148,8 @@ class _InventoryPageState extends State<InventoryPage> {
     }
 
     final hasInvalid = _pendingEdits.values.any(
-      (draft) => draft.name.trim().isEmpty
-                  || draft.stock == null || draft.stock! < 1
+      (draft) =>
+          draft.name.trim().isEmpty || draft.stock == null || draft.stock! < 1,
     );
     if (hasInvalid) {
       ScaffoldMessenger.of(context)
@@ -166,11 +164,11 @@ class _InventoryPageState extends State<InventoryPage> {
       await Future.wait(
         _pendingEdits.entries.map(
           (entry) => api.updateBahan(
-            id: entry.key, 
-            name: entry.value.name.trim(), 
-            stock: entry.value.stock!, 
-            token: _token
-          )
+            id: entry.key,
+            name: entry.value.name.trim(),
+            stock: entry.value.stock!,
+            token: _token,
+          ),
         ),
       );
 
@@ -239,7 +237,9 @@ class _InventoryPageState extends State<InventoryPage> {
                       TextFormField(
                         controller: stockController,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         decoration: const InputDecoration(
                           labelText: 'Stok',
                           border: OutlineInputBorder(),
@@ -532,7 +532,7 @@ class _InventoryPageState extends State<InventoryPage> {
             ),
             const SizedBox(height: 4),
             FutureBuilder(
-              future: recipes, 
+              future: recipes,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(child: CircularProgressIndicator());
@@ -546,10 +546,10 @@ class _InventoryPageState extends State<InventoryPage> {
                       itemBuilder: (context, index) {
                         final recipe = items[index];
                         return RecipeCard(
-                          recipe: recipe, 
+                          recipe: recipe,
                           onTap: () => _openDetail(recipe),
                         );
-                      }, 
+                      },
                       itemCount: items.length,
                     );
                   } else {
@@ -558,7 +558,7 @@ class _InventoryPageState extends State<InventoryPage> {
                 } else {
                   return Text('Tidak dapat mengambil resep.');
                 }
-              }
+              },
             ),
           ],
         ),

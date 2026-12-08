@@ -11,13 +11,15 @@ class InventoriApi {
   InventoriApi({required this.client});
 
   Future<List<Bahan>> getBahans({required String token}) async {
-    final response = await http.get(
-      Uri.parse(ApiConfig.inventori),
-      headers: {
-        'Authorization': 'Token $token',
-        'Accept': 'application/json',
-      }
-    ).timeout(Duration(seconds: 15));
+    final response = await http
+        .get(
+          Uri.parse(ApiConfig.inventori),
+          headers: {
+            'Authorization': 'Token $token',
+            'Accept': 'application/json',
+          },
+        )
+        .timeout(Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body) as List<dynamic>;
@@ -31,7 +33,11 @@ class InventoriApi {
     }
   }
 
-  Future<Bahan> addBahan({required String name, required int stock, required String token}) async {
+  Future<Bahan> addBahan({
+    required String name,
+    required int stock,
+    required String token,
+  }) async {
     final Bahan bahan = Bahan(name: name, stock: stock);
     final response = await http.post(
       Uri.parse(ApiConfig.inventori),
@@ -68,7 +74,12 @@ class InventoriApi {
     }
   }
 
-  Future<void> updateBahan({required String id, required String name, required int stock, required String token}) async {
+  Future<void> updateBahan({
+    required String id,
+    required String name,
+    required int stock,
+    required String token,
+  }) async {
     final String url = ApiConfig.inventori;
     final Bahan bahan = Bahan(name: name, stock: stock);
     final response = await http.patch(

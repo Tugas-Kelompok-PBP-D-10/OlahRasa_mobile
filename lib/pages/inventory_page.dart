@@ -5,6 +5,7 @@ import 'package:http/browser_client.dart';
 import 'package:olahrasa_mobile/models/bahan.dart';
 import 'package:olahrasa_mobile/models/recipe_models.dart';
 import 'package:olahrasa_mobile/pages/recipe_detail_page.dart';
+import 'package:olahrasa_mobile/pages/recipe_page.dart';
 import 'package:olahrasa_mobile/services/auth_state.dart';
 import 'package:olahrasa_mobile/services/inventori_api.dart';
 import 'package:olahrasa_mobile/services/recipe_api.dart';
@@ -540,7 +541,7 @@ class _InventoryPageState extends State<InventoryPage> {
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         final recipe = items[index];
-                        return _RecipeCard(
+                        return RecipeCard(
                           recipe: recipe, 
                           onTap: () => _openDetail(recipe),
                         );
@@ -630,140 +631,3 @@ class _BahanDraft {
 
   const _BahanDraft({required this.name, required this.stock});
 }
-
-class _RecipeCard extends StatelessWidget {
-  const _RecipeCard({required this.recipe, required this.onTap});
-
-  final Recipe recipe;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final timeParts = <String>[
-      if (recipe.preparationTime != null)
-        'Persiapan ${recipe.preparationTime} mnt',
-      if (recipe.cookingTime != null) 'Masak ${recipe.cookingTime} mnt',
-    ];
-    final nutrition = <String>[
-      if (recipe.calories != null) '${_formatNutrition(recipe.calories!)} kcal',
-      if (recipe.protein != null)
-        'Protein ${_formatNutrition(recipe.protein!)} g',
-    ];
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (recipe.imageUrl.isNotEmpty)
-              Image.network(
-                recipe.imageUrl,
-                width: double.infinity,
-                height: 170,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const _RecipeImagePlaceholder(),
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : const _RecipeImagePlaceholder(),
-              )
-            else
-              const _RecipeImagePlaceholder(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 13, 15, 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          recipe.title,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(color: AppColors.green),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.chevron_right, color: AppColors.green),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      _InfoChip(
-                        icon: Icons.source_outlined,
-                        label: recipe.sourceName.isNotEmpty
-                            ? recipe.sourceName
-                            : recipe.isExternal
-                            ? 'Spoonacular'
-                            : 'OlahRasa',
-                      ),
-                      if (recipe.servings != null)
-                        _InfoChip(
-                          icon: Icons.people_outline,
-                          label: '${recipe.servings} porsi',
-                        ),
-                      for (final time in timeParts)
-                        _InfoChip(icon: Icons.schedule, label: time),
-                      for (final item in nutrition)
-                        _InfoChip(
-                          icon: Icons.monitor_heart_outlined,
-                          label: item,
-                        ),
-                      if (!recipe.isExternal)
-                        _InfoChip(
-                          icon: Icons.public,
-                          label: recipe.isPublished
-                              ? 'Terbit'
-                              : 'Tidak tersedia',
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Chip(
-    visualDensity: VisualDensity.compact,
-    avatar: Icon(icon, size: 15, color: AppColors.green),
-    label: Text(label),
-    labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-    backgroundColor: const Color(0xFFF0F5F2),
-    side: BorderSide.none,
-  );
-}
-
-class _RecipeImagePlaceholder extends StatelessWidget {
-  const _RecipeImagePlaceholder();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 170,
-    width: double.infinity,
-    color: const Color(0xFFEAF0ED),
-    alignment: Alignment.center,
-    child: const Icon(Icons.restaurant_menu, size: 42, color: AppColors.green),
-  );
-}
-
-String _formatNutrition(double value) => value == value.truncateToDouble()
-    ? value.toInt().toString()
-    : value.toStringAsFixed(1);

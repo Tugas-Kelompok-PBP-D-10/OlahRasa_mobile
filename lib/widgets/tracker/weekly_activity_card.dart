@@ -1,14 +1,11 @@
-
 import 'package:flutter/material.dart';
+
 import '../../../models/tracker_dashboard.dart';
 
 class WeeklyActivityCard extends StatelessWidget {
   final List<WeeklyActivity> week;
 
-  const WeeklyActivityCard({
-    super.key,
-    required this.week,
-  });
+  const WeeklyActivityCard({super.key, required this.week});
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +30,7 @@ class WeeklyActivityCard extends StatelessWidget {
 
             const Text(
               'Track your cooking progress this week',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
 
             const SizedBox(height: 24),
@@ -44,9 +38,7 @@ class WeeklyActivityCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: week.map((day) {
-                return Expanded(
-                  child: _buildDayBar(day),
-                );
+                return Expanded(child: _buildDayBar(day));
               }).toList(),
             ),
 
@@ -79,17 +71,13 @@ class WeeklyActivityCard extends StatelessWidget {
   }
 
   Widget _buildDayBar(WeeklyActivity day) {
-    final progress =
-        (day.percent / 100).clamp(0.0, 1.0).toDouble();
+    final progress = (day.percent / 100).clamp(0.0, 1.0).toDouble();
 
     return Column(
       children: [
         Text(
           '${day.percent}%',
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 8),
@@ -116,10 +104,7 @@ class WeeklyActivityCard extends StatelessWidget {
 
         const SizedBox(height: 8),
 
-        Text(
-          day.label,
-          style: const TextStyle(fontSize: 11),
-        ),
+        Text(day.label, style: const TextStyle(fontSize: 11)),
       ],
     );
   }

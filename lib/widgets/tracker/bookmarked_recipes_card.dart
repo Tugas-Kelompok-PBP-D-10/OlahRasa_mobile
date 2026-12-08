@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../voting/models/bookmark_item.dart';
 
 class BookmarkedRecipesCard extends StatelessWidget {
@@ -21,9 +21,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
     return Card(
       color: Colors.white,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -31,10 +29,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.bookmark_outline,
-                  color: green,
-                ),
+                const Icon(Icons.bookmark_outline, color: green),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
@@ -78,11 +73,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Column(
                     children: [
-                      Icon(
-                        Icons.bookmark_border,
-                        size: 40,
-                        color: Colors.grey,
-                      ),
+                      Icon(Icons.bookmark_border, size: 40, color: Colors.grey),
                       SizedBox(height: 8),
                       Text('No bookmarked recipes yet'),
                       SizedBox(height: 4),
@@ -96,9 +87,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
                 ),
               )
             else
-              ...items.take(3).map(
-                (item) => _buildRecipe(item),
-              ),
+              ...items.take(3).map((item) => _buildRecipe(item)),
           ],
         ),
       ),
@@ -122,8 +111,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
                       width: 64,
                       height: 64,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          _placeholder(),
+                      errorBuilder: (_, _, _) => _placeholder(),
                     ),
             ),
             const SizedBox(width: 12),
@@ -143,15 +131,10 @@ class BookmarkedRecipesCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     [
-                      if (item.cookingTime != null)
-                        '${item.cookingTime} min',
-                      if (item.servings != null)
-                        '${item.servings} servings',
+                      if (item.cookingTime != null) '${item.cookingTime} min',
+                      if (item.servings != null) '${item.servings} servings',
                     ].join(' • '),
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   if (item.completed)
                     const Text(
@@ -165,10 +148,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              color: green,
-            ),
+            const Icon(Icons.chevron_right, color: green),
           ],
         ),
       ),
@@ -180,10 +160,7 @@ class BookmarkedRecipesCard extends StatelessWidget {
       width: 64,
       height: 64,
       color: green.withAlpha(25),
-      child: const Icon(
-        Icons.restaurant,
-        color: green,
-      ),
+      child: const Icon(Icons.restaurant, color: green),
     );
   }
 }

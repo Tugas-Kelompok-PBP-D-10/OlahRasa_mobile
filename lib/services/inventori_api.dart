@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:olahrasa_mobile/models/bahan.dart';
+
 import '../../config/api_config.dart';
 
 class InventoriApi {
@@ -21,8 +22,8 @@ class InventoriApi {
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body) as List<dynamic>;
       return decoded
-        .map((item) => Bahan.fromJson(item as Map<String, dynamic>))
-        .toList();
+          .map((item) => Bahan.fromJson(item as Map<String, dynamic>))
+          .toList();
     } else if (response.statusCode == 401 || response.statusCode == 403) {
       throw Exception('Pastikan Anda sudah login.');
     } else {
@@ -57,7 +58,7 @@ class InventoriApi {
       headers: <String, String>{
         'Authorization': 'Token $token',
         'Accept': 'application/json',
-      }
+      },
     );
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw Exception('Pastikan Anda sudah login.');
@@ -77,7 +78,7 @@ class InventoriApi {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      body: jsonEncode(bahan)
+      body: jsonEncode(bahan),
     );
 
     if (response.statusCode == 401 || response.statusCode == 403) {

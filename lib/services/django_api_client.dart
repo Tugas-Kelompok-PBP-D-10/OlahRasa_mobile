@@ -27,9 +27,11 @@ class DjangoApiClient {
   DjangoApiClient({
     required this.session,
     http.Client? client,
-    this.baseUrl = ApiConfig.baseUrl,
-    this.csrfUrl = ApiConfig.csrfUrl,
-  }) : _client = client ?? _sharedClient;
+    String? baseUrl,
+    String? csrfUrl,
+  }) : _client = client ?? _sharedClient,
+       baseUrl = baseUrl ?? ApiConfig.baseUrl,
+       csrfUrl = csrfUrl ?? ApiConfig.csrfUrl;
 
   static final http.Client _sharedClient = http.Client();
 
@@ -38,9 +40,9 @@ class DjangoApiClient {
   final String baseUrl;
   final String csrfUrl;
 
-Future<bool> get hasSession async {
-  return AuthState.instance.isLoggedIn;
-}
+  Future<bool> get hasSession async {
+    return AuthState.instance.isLoggedIn;
+  }
 
   Future<dynamic> getJson(
     String url, {
@@ -101,24 +103,21 @@ Future<bool> get hasSession async {
         : parsed.replace(queryParameters: queryParameters);
   }
 
- Map<String, String> _headers({bool json = false}) {
-  final token = AuthState.instance.token;
+  Map<String, String> _headers({bool json = false}) {
+    final token = AuthState.instance.token;
 
-  return {
-    'Accept': 'application/json',
+    return {
+      'Accept': 'application/json',
 
-    if (token != null && token.isNotEmpty)
-      'Authorization': 'Token $token',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Token $token',
 
-    if (json)
-      'Content-Type': 'application/json; charset=UTF-8',
-  };
-}
+      if (json) 'Content-Type': 'application/json; charset=UTF-8',
+    };
+  }
 
-
-Map<String, String> _mutationHeaders({bool json = false}) {
-  return _headers(json: json);
-}
+  Map<String, String> _mutationHeaders({bool json = false}) {
+    return _headers(json: json);
+  }
 
   String _cookieHeader() {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -132,11 +131,11 @@ Map<String, String> _mutationHeaders({bool json = false}) {
   }
 
   Future<void> _prepareCsrf() async {
-     final token = AuthState.instance.token;
+    final token = AuthState.instance.token;
 
-      if (token != null && token.isNotEmpty) {
-        return;
-      }
+    if (token != null && token.isNotEmpty) {
+      return;
+    }
 
     await session.init();
     try {

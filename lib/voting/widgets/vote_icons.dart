@@ -30,7 +30,11 @@ class VoteIcon extends StatelessWidget {
 }
 
 class _VoteIconPainter extends CustomPainter {
-  _VoteIconPainter({required this.kind, required this.color, required this.filled});
+  _VoteIconPainter({
+    required this.kind,
+    required this.color,
+    required this.filled,
+  });
 
   final VoteIconKind kind;
   final Color color;
@@ -59,7 +63,8 @@ class _VoteIconPainter extends CustomPainter {
           ..lineTo(9, 12)
           ..lineTo(9, 6)
           ..close();
-      case VoteIconKind.bookmark: // m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z
+      case VoteIconKind
+          .bookmark: // m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z
         p
           ..moveTo(19, 21)
           ..lineTo(12, 17)
@@ -80,7 +85,12 @@ class _VoteIconPainter extends CustomPainter {
     canvas.scale(scale);
     final path = _path();
     if (filled) {
-      canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.fill,
+      );
     }
     canvas.drawPath(
       path,

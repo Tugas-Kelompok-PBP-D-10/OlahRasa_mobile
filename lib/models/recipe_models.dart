@@ -90,7 +90,7 @@ class Recipe {
     return Recipe(
       id: asInt(json['id']) ?? 0,
       title: _firstString(json, const ['title']),
-      imageUrl: _absoluteUrl(_firstString(json, const ['image']), baseUrl),
+      imageUrl: _absoluteUrl(_firstString(json, const ['image','image_url','imageUrl']), baseUrl),
       cookingTime: asInt(json['cooking_time']),
       servings: asInt(json['servings']),
       sourceType: 'spoonacular',

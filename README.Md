@@ -37,7 +37,7 @@ Individu yang ingin memantau asupan nutrisi hariannya melalui aktivitas memasak.
 ## 5. Modul dan Pembagian Tugas
 
 - Authentication : NAUFAL KHAIRIY ZULKARNAIN SORMIN
-- Inventory : VELICIA WILLY
+- Inventori : VELICIA WILLY
 - Katalog Resep : MOHAMMAD ZAKY PRASTIO
 - Voting & Bookmark : NARENDRA RAMA PRAWIRA
 - Tracker & Achievement : HAFIZA NURUL HIDAYAH
@@ -52,8 +52,17 @@ Individu yang ingin memantau asupan nutrisi hariannya melalui aktivitas memasak.
 
 
 
-## 5.2 Inventory 
+## 5.2 Inventori 
+Modul Inventori menyediakan fitur yang memungkinkan pengguna untuk mencatat isi kulkas mereka. Modul ini memanfaatkan modul Resep agar pengguna bisa mendapatkan rekomendasi resep yang sesuai dengan bahan-bahan yang mereka miliki. Modul ini juga memanfaatkan modul Authentication untuk mendapatkan inventori dari masing-masing user.
 
+Fitur:
+1. Penambahan bahan dengan popup form.
+2. Mode edit inventori yang memungkinkan pengguna untuk melakukan pengeditan beberapa objek bahan sekaligus dan menghapus bahan dari inventori.
+3. Rekomendasi resep berdasarkan daftar bahan.
+
+Tugas developer:
+1. Mengimplementasikan Django REST API pada backend web (serializer, views, urls) yang dapat menerima request GET, POST, PATCH, dan DELETE.
+2. Memeroleh dan menampilkan data dari backend web di aplikasi mobile.
 
 ## 5.3 Recipe 
 
@@ -327,7 +336,7 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 3. Pengguna melakukan registrasi atau login.
 4. Pengguna masuk ke halaman utama aplikasi.
 5. Pengguna dapat mencari dan melihat detail resep.
-6. Pengguna dapat mengelola persediaan bahan makanan melalui Inventory.
+6. Pengguna dapat mengelola persediaan bahan makanan dan mendapatkan rekomendasi resep melalui Inventori.
 7. Pengguna dapat memberikan vote dan menyimpan resep melalui Bookmark.
 8. Pengguna menyelesaikan aktivitas memasak melalui Complete Cooking.
 9. Backend mencatat aktivitas memasak pengguna.
@@ -337,6 +346,30 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 
 
 ## 10. Transparasi Penggunaan AI 
+1. 
+
+2. VELICIA WILLY (Inventori) :
+
+    Tools AI yang digunakan: Gemini AI
+
+    Strategi penggunaan AI:
+    - Memberi konteks yang relevan, seperti potongan kode, pesan error, dan deskripsi tujuan atau masalah.
+    - Membaca dan menguji solusi yang diberikan AI.
+    - Memilih solusi yang paling tepat dan melakukan perbaikan manual apabila diperlukan.
+
+    Bagian yang dibantu AI:
+    - Memahami headers yang diperlukan untuk suatu request HTTP.
+    - Membuat layout dan tampilan halaman. Saya membuat layout awal, kemudian meminta AI untuk membuatnya terlihat lebih menarik dan memberikan user experience yang lebih baik. 
+    - Debugging dan refactoring. Saya memberi konteks (pesan error, potongan kode) yang relevan kepada AI, kemudian memintanya untuk mengusulkan perbaikan. Sebagian solusi tidak saya terapkan karena kurang cocok dengan codebase kelompok. Saya juga memberikan potongan kode akhir saya dan meminta AI untuk menemukan celah keamanan, edge case, ataupun bug.
+
+    Link chat:
+    - Fetching DRF dan UI/UX: https://gemini.google.com/share/d/1bpWS1hOZpGIaVlo7jFdy-arfq0tsoMwx?usp=sharing
+    - Integrasi dengan Authentication dan Recipe: https://gemini.google.com/share/d/1eG0wuDg_Oi_xEbXGfKY1GhLE7sP6h0Sp?usp=sharing
+    - Refactor code: https://gemini.google.com/share/d/1dPcgheg-8TC0gextaNPzcl7_Mim8DsKa?usp=sharing
+
+3. 
+
+4. 
 
 5. HAFIZA NURUL HIDAYAH (Tracker & Achievement) :
 

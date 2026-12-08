@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -6,24 +5,34 @@ import '../../config/api_config.dart';
 import '../../models/tracker_dashboard.dart';
 import '../../models/cooking_history.dart';
 import '../../models/nutrition_target.dart';
+import 'auth_state.dart';
 
 class TrackerApi {
   final http.Client client;
 
   TrackerApi({required this.client});
 
+  Map<String, String> _headers() {
+  final token = AuthState.instance.token;
+
+  if (token == null || token.isEmpty) {
+    throw Exception('Silakan login terlebih dahulu.');
+  }
+
+  return {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    'Authorization': 'Token $token',
+  };
+}
+
   Future<Map<String, dynamic>> _get(String url) async {
     final response = await client.get(
-      Uri.parse(url),
-      headers: {
-        'Accept': 'application/json',
-      },
-    ).timeout(const Duration(seconds: 15));
+    Uri.parse(url),
+    headers: _headers(),
+  ).timeout(const Duration(seconds: 15));
 
 
-  // DEBUG SEMENTARA
-  print('STATUS CODE: ${response.statusCode}');
-  
     if (response.statusCode == 401 ||
         response.statusCode == 403) {
       throw Exception(
@@ -74,4 +83,60 @@ class TrackerApi {
 
     return null;
   }
+
+// POST Nutrition Target (Create & Update)
+Future<NutritionTarget> saveNutritionTarget({
+  required int protein,
+  required int carbs,
+  required int fat,
+}) async {
+  final response = await client.post(
+    Uri.parse(ApiConfig.nutritionTarget),
+    headers: _headers(),
+    body: jsonEncode({
+      'protein_g': protein,
+      'carbs_g': carbs,
+      'fat_g': fat,
+    }),
+  ).timeout(const Duration(seconds: 15));
+
+  if (response.statusCode == 401 ||
+      response.statusCode == 403) {
+    throw Exception('Akses ditolak. Silakan login kembali.');
+  }
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Gagal menyimpan target (${response.statusCode})',
+    );
+  }
+
+  final data = jsonDecode(
+    utf8.decode(response.bodyBytes),
+  ) as Map<String, dynamic>;
+
+  return NutritionTarget.fromJson(data['target']);
 }
+
+// DELETE Nutrition Target
+Future<void> deleteNutritionTarget() async {
+  final response = await client.delete(
+    Uri.parse(ApiConfig.nutritionTarget),
+    headers: _headers(),
+  ).timeout(const Duration(seconds: 15));
+
+  if (response.statusCode == 401 ||
+      response.statusCode == 403) {
+    throw Exception('Akses ditolak. Silakan login kembali.');
+  }
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Gagal menghapus target (${response.statusCode})',
+    );
+  }
+}
+
+}
+
+

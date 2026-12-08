@@ -3,11 +3,12 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../models/recipe_models.dart';
+import '../services/auth_state.dart';
 import '../services/django_api_client.dart';
 import '../services/recipe_api.dart';
+import '../services/voting_api.dart';
 import '../theme/app_theme.dart';
 import '../utils/request_id.dart';
-import '../voting/api_voting_gateway.dart';
 import '../voting/models/bookmark_item.dart';
 import '../voting/models/vote_summary.dart';
 import '../voting/voting_colors.dart';
@@ -51,7 +52,7 @@ class RecipeDetailPage extends StatefulWidget {
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
   late final CookieRequest _session;
   late final RecipeApi _recipeApi;
-  late final ApiVotingGateway _votingApi;
+  late final VotingApi _votingApi;
   Recipe? _recipe;
   VoteSummary _votes = const VoteSummary(score: 0);
   bool _bookmarked = false;
@@ -69,7 +70,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     super.initState();
     _session = context.read<CookieRequest>();
     _recipeApi = RecipeApi(session: _session);
-    _votingApi = ApiVotingGateway(session: _session);
+    _votingApi = VotingApi();
     _load();
   }
 
@@ -100,8 +101,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
         } on DjangoApiException {
           // Recipe details remain usable if the interaction route is unavailable.
         }
-        final hasSession = await _recipeApi.hasSession;
-        if (hasSession) {
+        if (AuthState.instance.isLoggedIn) {
           try {
             bookmarked = await _votingApi.isBookmarked(widget.recipeId);
           } on VotingException {

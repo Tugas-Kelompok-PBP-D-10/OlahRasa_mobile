@@ -7,6 +7,8 @@ class AppColors {
   static const orange = Color(0xFFE0835A);
   static const beige = Color(0xFFF0D9B5);
   static const yellow = Color(0xFFF7E58A);
+  static const onboardingGreen = Color(0xFF08665E);
+  static const onboardingOrange = Color(0xFFF08050);
 }
 
 final ThemeData appTheme = ThemeData(

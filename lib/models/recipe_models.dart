@@ -50,7 +50,7 @@ class Recipe {
     double? asDouble(Object? value) =>
         value is num ? value.toDouble() : double.tryParse('$value');
 
-    final image = _firstString(json, const ['image_url', 'image']);
+    final image = _firstString(json, const ['image', 'image_url']);
     final ingredientsValue = json['ingredients'];
     final instructionsValue = json['instructions'];
 

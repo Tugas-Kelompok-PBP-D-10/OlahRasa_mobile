@@ -338,13 +338,13 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 
 ## 10. Transparasi Penggunaan AI 
 
-5. HAFIZA NURUL HIDAYAH (Tracker & Achievement)
-#### 1. Tools AI yang Digunakan
-Dalam pengembangan modul Tracker & Achievement, saya menggunakan **OpenAI ChatGPT** sebagai alat bantu pembelajaran dan pengembangan perangkat lunak. Penggunaan AI mencakup pemahaman konsep, penyusunan kode program, integrasi frontend dan backend, debugging, refactoring, serta penyelesaian kendala teknis selama pengembangan aplikasi OlahRasa Mobile.
+5. HAFIZA NURUL HIDAYAH (Tracker & Achievement) :
 
+- Tools AI yang Digunakan :
+Dalam pengembangan modul Tracker & Achievement, saya menggunakan **OpenAI ChatGPT** sebagai alat bantu pembelajaran dan pengembangan perangkat lunak. Penggunaan AI mencakup pemahaman konsep, penyusunan kode program, integrasi frontend dan backend, debugging, refactoring, serta penyelesaian kendala teknis selama pengembangan aplikasi OlahRasa Mobile.
 AI juga digunakan untuk membantu memahami dan menerapkan materi Tutorial Pemrograman Berbasis Platform (PBP), khususnya mengenai Flutter, Django REST Framework, autentikasi, integrasi backend, dan CI/CD.
 
-#### 2. Strategi Prompting
+- Strategi Prompting : 
 Strategi prompting yang saya gunakan meliputi:
 - **Context-Based Prompting:** Memberikan konteks berupa kode program yang telah tersedia, struktur direktori, rancangan UI/UX dari Figma, respons JSON dari backend, dan pesan error agar solusi yang diberikan sesuai dengan kondisi proyek.
 - **Iterative Prompting:** Melakukan pengembangan secara bertahap dengan menguji setiap solusi yang diberikan sebelum melanjutkan ke fitur berikutnya.
@@ -352,7 +352,7 @@ Strategi prompting yang saya gunakan meliputi:
 - **Constraint-Based Prompting:** Memberikan batasan agar implementasi tetap mengacu pada tutorial PBP, menggunakan data aktual dari backend, memanfaatkan kode yang sudah tersedia, dan tidak merusak fitur yang telah berfungsi.
 - **Learning-Oriented Prompting:** Meminta penjelasan mengenai fungsi kode, alur komunikasi data, serta alasan penggunaan pendekatan tertentu untuk meningkatkan pemahaman terhadap implementasi program.
 
-#### 3. Contoh Prompt yang Digunakan
+- Contoh Prompt yang Digunakan :
 Berikut merupakan beberapa contoh prompt yang diparafrasakan dari proses pengembangan:
 - "Bantu saya mengintegrasikan halaman Tracker dengan REST API Django yang sudah tersedia tanpa menggunakan data dummy."
 - "Apakah data dapat langsung diambil dari API agar tidak perlu melakukan implementasi yang sama sebanyak dua kali?"
@@ -363,7 +363,7 @@ Berikut merupakan beberapa contoh prompt yang diparafrasakan dari proses pengemb
 - "Bantu mengimplementasikan CI/CD dengan mengikuti konfigurasi yang terdapat pada Tutorial 10 PBP."
 - "Bantu menyelesaikan merge conflict tanpa menghilangkan fitur yang telah dikembangkan anggota kelompok lain."
 
-#### 4. Bagian Pengembangan yang Mendapat Bantuan AI
+- Bagian Pengembangan yang Mendapat Bantuan AI :
 Django REST API: Membantu penyusunan endpoint, serializer, permissions, dan pemisahan API views dari web views.
 Model Data Flutter: Membantu implementasi model data Dart dan proses parsing respons JSON.
 Tracker Dashboard: Membantu penyusunan struktur halaman dan reusable widgets berdasarkan rancangan UI/UX.
@@ -383,7 +383,7 @@ CI/CD: Membantu konfigurasi GitHub Actions berdasarkan Tutorial 10 PBP serta pen
 Git dan GitHub: Membantu pengelolaan branch, penyusunan commit message, sinkronisasi repository, dan penyelesaian merge conflict.
 Dokumentasi: Membantu penyusunan README dan dokumentasi teknis aplikasi.
 
-#### 5. Kontribusi Pribadi dan Proses Verifikasi
+- Kontribusi Pribadi dan Proses Verifikasi :
 Meskipun menggunakan bantuan AI dalam proses pengembangan, saya tetap terlibat secara aktif dalam menentukan kebutuhan fitur, menyesuaikan implementasi dengan rancangan UI/UX, mengintegrasikan kode dengan repository kelompok, serta melakukan pengujian secara bertahap.
 
 Kontribusi pribadi saya meliputi:
@@ -400,14 +400,14 @@ Kontribusi pribadi saya meliputi:
 
 Tidak seluruh solusi yang diberikan AI dapat langsung digunakan. Beberapa kode memerlukan penyesuaian karena adanya perubahan struktur proyek, perbedaan mekanisme autentikasi, perubahan implementasi anggota kelompok lain, serta ketidaksesuaian versi dependencies dan environment pengembangan.
 
-#### 6. Pernyataan Penggunaan AI
+- Pernyataan Penggunaan AI : 
 Penggunaan AI dalam pengembangan modul Tracker & Achievement tidak terbatas pada pemberian referensi atau perbaikan sintaks, tetapi juga mencakup pembuatan kode implementasi, penyusunan solusi teknis, debugging, dan refactoring.
 
 AI digunakan sebagai alat bantu untuk meningkatkan efisiensi pengembangan sekaligus mendukung proses pembelajaran. Setiap solusi yang diberikan tetap memerlukan peninjauan, penyesuaian, dan pengujian oleh pengembang.
 
 Saya bertanggung jawab atas pemahaman, implementasi, pemeliharaan, serta verifikasi kode program yang digunakan dalam modul Tracker & Achievement dan fitur pendukung yang menjadi bagian dari kontribusi saya pada proyek OlahRasa Mobile.
 
-### 7. Link AI Chatbot 
+- Link AI Chatbot :
 https://chatgpt.com/share/6b17cab7-d0f0-83ec-8ac0-ee2c6bc756c9
 
 

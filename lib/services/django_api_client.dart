@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 
+import 'auth_state.dart';
 import '../config/api_config.dart';
 
 class DjangoApiException implements Exception {
@@ -37,10 +38,9 @@ class DjangoApiClient {
   final String baseUrl;
   final String csrfUrl;
 
-  Future<bool> get hasSession async {
-    await session.init();
-    return session.cookies['sessionid'] != null;
-  }
+Future<bool> get hasSession async {
+  return AuthState.instance.isLoggedIn;
+}
 
   Future<dynamic> getJson(
     String url, {
@@ -101,21 +101,24 @@ class DjangoApiClient {
         : parsed.replace(queryParameters: queryParameters);
   }
 
-  Map<String, String> _headers({bool json = false}) {
-    final headers = <String, String>{
-      ...session.headers,
-      'Accept': 'application/json',
-    };
-    final cookieHeader = _cookieHeader();
-    if (cookieHeader.isNotEmpty) headers['cookie'] = cookieHeader;
-    if (json) headers['Content-Type'] = 'application/json; charset=UTF-8';
-    return headers;
-  }
+ Map<String, String> _headers({bool json = false}) {
+  final token = AuthState.instance.token;
 
-  Map<String, String> _mutationHeaders({bool json = false}) {
-    final origin = Uri.parse(baseUrl).origin;
-    return {..._headers(json: json), 'Origin': origin, 'Referer': '$origin/'};
-  }
+  return {
+    'Accept': 'application/json',
+
+    if (token != null && token.isNotEmpty)
+      'Authorization': 'Token $token',
+
+    if (json)
+      'Content-Type': 'application/json; charset=UTF-8',
+  };
+}
+
+
+Map<String, String> _mutationHeaders({bool json = false}) {
+  return _headers(json: json);
+}
 
   String _cookieHeader() {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -129,6 +132,12 @@ class DjangoApiClient {
   }
 
   Future<void> _prepareCsrf() async {
+     final token = AuthState.instance.token;
+
+      if (token != null && token.isNotEmpty) {
+        return;
+      }
+
     await session.init();
     try {
       final response = await _client

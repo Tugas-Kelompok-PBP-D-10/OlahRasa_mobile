@@ -8,12 +8,11 @@ class ApiConfig {
     defaultValue: 'http://127.0.0.1:8000',
   );
 
-  static const String authBaseUrl = String.fromEnvironment(
-    'AUTH_API_URL',
-    defaultValue: _apiBaseUrlOverride == ''
-        ? 'http://127.0.0.1:8001'
-        : _apiBaseUrlOverride,
-  );
+ static const String authBaseUrl = String.fromEnvironment(
+  'AUTH_API_URL',
+  defaultValue: baseUrl,
+);
+
   static const String csrfUrl = '$authBaseUrl/api-authentication/v1/csrf/';
 
   static const String recipeList = '$baseUrl/recipe/api/recipes/';

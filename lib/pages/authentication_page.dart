@@ -1,23 +1,49 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:pbp_django_auth/pbp_django_auth.dart';
 
-import '../services/auth_api.dart';
+import '../services/auth_state.dart';
 import '../theme/app_theme.dart';
+
+import 'terms_conditions_page.dart';
+import 'privacy_policy_page.dart';
 
 enum _AuthScreen { login, register, profile }
 
-class AuthenticationPage extends StatefulWidget {
-  const AuthenticationPage({super.key});
+class AuthenticationPage extends StatelessWidget {
+  final AuthState? authState;
+  final bool initialRegister;
+
+  const AuthenticationPage({
+    super.key,
+    this.authState,
+    this.initialRegister = false,
+  });
 
   @override
-  State<AuthenticationPage> createState() =>
-      _AuthenticationPageState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<AuthState>.value(
+      value: authState ?? AuthState.instance,
+      child: _AuthenticationView(
+        initialRegister: initialRegister,
+      ),
+    );
+  }
 }
 
-class _AuthenticationPageState extends State<AuthenticationPage> {
-  _AuthScreen _screen = _AuthScreen.login;
+class _AuthenticationView extends StatefulWidget {
+  final bool initialRegister;
+
+  const _AuthenticationView({
+    required this.initialRegister,
+  });
+
+  @override
+  State<_AuthenticationView> createState() =>
+      _AuthenticationViewState();
+}
+
+class _AuthenticationViewState extends State<_AuthenticationView> {
+  late _AuthScreen _screen;
   bool _checkingSession = true;
   bool _sessionCheckStarted = false;
 
@@ -27,22 +53,40 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
 
     if (!_sessionCheckStarted) {
       _sessionCheckStarted = true;
-      _restoreSession();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _restoreSession();
+        }
+      });
     }
   }
 
-  Future<void> _restoreSession() async {
-    try {
-      final api = AuthApi(
-        request: context.read<CookieRequest>(),
-      );
+  @override
+  void initState() {
+    super.initState();
 
-      await api.getProfile();
+    _screen = widget.initialRegister
+        ? _AuthScreen.register
+        : _AuthScreen.login;
+  }
+
+  Future<void> _restoreSession() async {
+    final auth = context.read<AuthState>();
+
+    try {
+      if (auth.isLoggedIn) {
+        await auth.getProfile();
+      }
 
       if (!mounted) return;
 
       setState(() {
-        _screen = _AuthScreen.profile;
+       _screen = auth.isLoggedIn
+      ? _AuthScreen.profile
+      : widget.initialRegister
+          ? _AuthScreen.register
+          : _AuthScreen.login;
         _checkingSession = false;
       });
     } catch (_) {
@@ -77,9 +121,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   Widget build(BuildContext context) {
     if (_checkingSession) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.green,
-        ),
+        child: CircularProgressIndicator(color: AppColors.green),
       );
     }
 
@@ -91,16 +133,10 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
         );
 
       case _AuthScreen.register:
-        return _RegisterTab(
-          onRegistered: _showLogin,
-          onOpenLogin: _showLogin,
-        );
+        return _RegisterTab(onRegistered: _showLogin, onOpenLogin: _showLogin);
 
       case _AuthScreen.profile:
-        return _ProfileTab(
-          onLoggedOut: _showLogin,
-          onOpenLogin: _showLogin,
-        );
+        return _ProfileTab(onLoggedOut: _showLogin, onOpenLogin: _showLogin);
     }
   }
 }
@@ -118,21 +154,14 @@ InputDecoration _authInput(
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: const Color(0xFFF1F4F8),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-    ),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(
-        color: Color(0xFFD9E4DF),
-      ),
+      borderSide: const BorderSide(color: Color(0xFFD9E4DF)),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(
-        color: AppColors.green,
-        width: 2,
-      ),
+      borderSide: const BorderSide(color: AppColors.green, width: 2),
     ),
   );
 }
@@ -141,10 +170,7 @@ class _AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _AuthHeader({
-    required this.title,
-    required this.subtitle,
-  });
+  const _AuthHeader({required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -181,10 +207,7 @@ class _AuthHeader extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
                 ),
               ],
             ),
@@ -198,9 +221,7 @@ class _AuthHeader extends StatelessWidget {
 class _AuthCard extends StatelessWidget {
   final Widget child;
 
-  const _AuthCard({
-    required this.child,
-  });
+  const _AuthCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -208,10 +229,7 @@ class _AuthCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
         child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: child,
-          ),
+          child: Padding(padding: const EdgeInsets.all(20), child: child),
         ),
       ),
     );
@@ -242,10 +260,7 @@ class _LoginTab extends StatefulWidget {
   final VoidCallback onLoggedIn;
   final VoidCallback onOpenRegister;
 
-  const _LoginTab({
-    required this.onLoggedIn,
-    required this.onOpenRegister,
-  });
+  const _LoginTab({required this.onLoggedIn, required this.onOpenRegister});
 
   @override
   State<_LoginTab> createState() => _LoginTabState();
@@ -283,26 +298,17 @@ class _LoginTabState extends State<_LoginTab> {
     });
 
     try {
-      final api = AuthApi(
-        request: context.read<CookieRequest>(),
-      );
-
-      await api.login(
+      await context.read<AuthState>().login(
         username: _username.text.trim(),
         password: _password.text,
       );
-
-      await api.getProfile();
 
       if (!mounted) return;
 
       _password.clear();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login berhasil!'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Login berhasil!')));
 
       widget.onLoggedIn();
     } catch (e) {
@@ -330,7 +336,6 @@ class _LoginTabState extends State<_LoginTab> {
           subtitle: 'Track what you eat, feel what you gain.',
         ),
         const SizedBox(height: 16),
-
         _AuthCard(
           child: Form(
             key: _formKey,
@@ -339,16 +344,12 @@ class _LoginTabState extends State<_LoginTab> {
               children: [
                 Text(
                   'LOG IN',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(
-                        color: AppColors.green,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.green,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 20),
-
                 TextFormField(
                   controller: _username,
                   textInputAction: TextInputAction.next,
@@ -358,15 +359,13 @@ class _LoginTabState extends State<_LoginTab> {
                     icon: Icons.person_outline,
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Username wajib diisi';
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _password,
                   obscureText: !_showPassword,
@@ -379,9 +378,7 @@ class _LoginTabState extends State<_LoginTab> {
                           ? 'Sembunyikan password'
                           : 'Lihat password',
                       icon: Icon(
-                        _showPassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
+                        _showPassword ? Icons.visibility_off : Icons.visibility,
                       ),
                       onPressed: () {
                         setState(() {
@@ -398,16 +395,13 @@ class _LoginTabState extends State<_LoginTab> {
                   },
                 ),
                 const SizedBox(height: 20),
-
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed:
-                        _loading ? null : _submitLogin,
+                    onPressed: _loading ? null : _submitLogin,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.orange,
-                      minimumSize:
-                          const Size.fromHeight(52),
+                      minimumSize: const Size.fromHeight(52),
                     ),
                     child: _loading
                         ? const SizedBox(
@@ -421,20 +415,13 @@ class _LoginTabState extends State<_LoginTab> {
                         : const Text('LOG IN'),
                   ),
                 ),
-
-                if (_error != null)
-                  _AuthError(_error!),
-
+                if (_error != null) _AuthError(_error!),
                 const SizedBox(height: 16),
-
                 Center(
                   child: Wrap(
-                    crossAxisAlignment:
-                        WrapCrossAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        "Don't have an account? ",
-                      ),
+                      const Text("Don't have an account? "),
                       TextButton(
                         onPressed: widget.onOpenRegister,
                         child: const Text('SIGN UP'),
@@ -455,14 +442,10 @@ class _RegisterTab extends StatefulWidget {
   final VoidCallback onRegistered;
   final VoidCallback onOpenLogin;
 
-  const _RegisterTab({
-    required this.onRegistered,
-    required this.onOpenLogin,
-  });
+  const _RegisterTab({required this.onRegistered, required this.onOpenLogin});
 
   @override
-  State<_RegisterTab> createState() =>
-      _RegisterTabState();
+  State<_RegisterTab> createState() => _RegisterTabState();
 }
 
 class _RegisterTabState extends State<_RegisterTab> {
@@ -476,6 +459,7 @@ class _RegisterTabState extends State<_RegisterTab> {
   bool _loading = false;
   bool _showPassword = false;
   bool _showConfirmPassword = false;
+  bool _agreedToPrivacy = false;
   String? _error;
 
   @override
@@ -488,7 +472,7 @@ class _RegisterTabState extends State<_RegisterTab> {
   }
 
   Future<void> _submitRegister() async {
-    if (_loading) return;
+    if (_loading || !_agreedToPrivacy) return;
 
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -502,15 +486,12 @@ class _RegisterTabState extends State<_RegisterTab> {
     });
 
     try {
-      final api = AuthApi(
-        request: context.read<CookieRequest>(),
-      );
-
-      await api.register(
+      await context.read<AuthState>().register(
         username: _username.text.trim(),
         email: _email.text.trim(),
         password: _password.text,
         confirmPassword: _confirmPassword.text,
+        privacyConsent: _agreedToPrivacy,
       );
 
       if (!mounted) return;
@@ -519,11 +500,7 @@ class _RegisterTabState extends State<_RegisterTab> {
       _confirmPassword.clear();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Registrasi berhasil. Silakan login.',
-          ),
-        ),
+        const SnackBar(content: Text('Registrasi berhasil. Silakan login.')),
       );
 
       widget.onRegistered();
@@ -549,30 +526,23 @@ class _RegisterTabState extends State<_RegisterTab> {
       children: [
         const _AuthHeader(
           title: 'Buat Akun OlahRasa',
-          subtitle:
-              'Start your diet journey with OlahRasa.',
+          subtitle: 'Start your diet journey with OlahRasa.',
         ),
         const SizedBox(height: 16),
-
         _AuthCard(
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'SIGN UP',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(
-                        color: AppColors.green,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.green,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 20),
-
                 TextFormField(
                   controller: _username,
                   textInputAction: TextInputAction.next,
@@ -582,19 +552,16 @@ class _RegisterTabState extends State<_RegisterTab> {
                     icon: Icons.person_outline,
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Username wajib diisi';
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _email,
-                  keyboardType:
-                      TextInputType.emailAddress,
+                  keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: _authInput(
                     'EMAIL',
@@ -608,9 +575,8 @@ class _RegisterTabState extends State<_RegisterTab> {
                       return 'Email wajib diisi';
                     }
 
-                    if (!RegExp(
-                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                    ).hasMatch(email)) {
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(email)) {
                       return 'Format email tidak valid';
                     }
 
@@ -618,7 +584,6 @@ class _RegisterTabState extends State<_RegisterTab> {
                   },
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _password,
                   obscureText: !_showPassword,
@@ -631,9 +596,7 @@ class _RegisterTabState extends State<_RegisterTab> {
                           ? 'Sembunyikan password'
                           : 'Lihat password',
                       icon: Icon(
-                        _showPassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
+                        _showPassword ? Icons.visibility_off : Icons.visibility,
                       ),
                       onPressed: () {
                         setState(() {
@@ -655,7 +618,6 @@ class _RegisterTabState extends State<_RegisterTab> {
                   },
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _confirmPassword,
                   obscureText: !_showConfirmPassword,
@@ -674,8 +636,7 @@ class _RegisterTabState extends State<_RegisterTab> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _showConfirmPassword =
-                              !_showConfirmPassword;
+                          _showConfirmPassword = !_showConfirmPassword;
                         });
                       },
                     ),
@@ -692,17 +653,88 @@ class _RegisterTabState extends State<_RegisterTab> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _agreedToPrivacy,
+                      activeColor: AppColors.onboardingGreen,
+                      onChanged: _loading
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _agreedToPrivacy = value ?? false;
+                              });
+                            },
+                    ),
 
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Text('I agree to the '),
+
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const TermsConditionsPage(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Terms & Conditions',
+                                style: TextStyle(
+                                  color: AppColors.onboardingGreen,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+
+                            const Text(' and '),
+
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const PrivacyPolicyPage(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Privacy Policy.',
+                                style: TextStyle(
+                                  color: AppColors.onboardingGreen,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed:
-                        _loading ? null : _submitRegister,
+                    onPressed: _loading || !_agreedToPrivacy
+                        ? null
+                        : _submitRegister,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.orange,
-                      minimumSize:
-                          const Size.fromHeight(52),
+                      minimumSize: const Size.fromHeight(52),
                     ),
                     child: _loading
                         ? const SizedBox(
@@ -716,20 +748,13 @@ class _RegisterTabState extends State<_RegisterTab> {
                         : const Text('SIGN UP'),
                   ),
                 ),
-
-                if (_error != null)
-                  _AuthError(_error!),
-
+                if (_error != null) _AuthError(_error!),
                 const SizedBox(height: 16),
-
                 Center(
                   child: Wrap(
-                    crossAxisAlignment:
-                        WrapCrossAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        'Already have an account? ',
-                      ),
+                      const Text('Already have an account? '),
                       TextButton(
                         onPressed: widget.onOpenLogin,
                         child: const Text('LOG IN'),
@@ -750,14 +775,10 @@ class _ProfileTab extends StatefulWidget {
   final VoidCallback onLoggedOut;
   final VoidCallback onOpenLogin;
 
-  const _ProfileTab({
-    required this.onLoggedOut,
-    required this.onOpenLogin,
-  });
+  const _ProfileTab({required this.onLoggedOut, required this.onOpenLogin});
 
   @override
-  State<_ProfileTab> createState() =>
-      _ProfileTabState();
+  State<_ProfileTab> createState() => _ProfileTabState();
 }
 
 class _ProfileTabState extends State<_ProfileTab> {
@@ -770,21 +791,19 @@ class _ProfileTabState extends State<_ProfileTab> {
   void initState() {
     super.initState();
 
-    _profileFuture = AuthApi(
-      request: context.read<CookieRequest>(),
-    ).getProfile();
+    _profileFuture = context.read<AuthState>().getProfile();
   }
 
   void _refreshProfile() {
     setState(() {
-      _profileFuture = AuthApi(
-        request: context.read<CookieRequest>(),
-      ).getProfile();
+      _profileFuture = context.read<AuthState>().getProfile();
     });
   }
 
   Future<void> _submitLogout() async {
     if (_loggingOut) return;
+
+    final auth = context.read<AuthState>();
 
     setState(() {
       _loggingOut = true;
@@ -792,27 +811,33 @@ class _ProfileTabState extends State<_ProfileTab> {
     });
 
     try {
-      final api = AuthApi(
-        request: context.read<CookieRequest>(),
-      );
-
-      await api.logout();
+      await auth.logout();
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Logout berhasil'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Logout berhasil')));
 
       widget.onLoggedOut();
     } catch (e) {
       if (!mounted) return;
 
-      setState(() {
-        _logoutError = e.toString();
-      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Sesi lokal diakhiri, tetapi logout server '
+            'belum dapat dipastikan.',
+          ),
+        ),
+      );
+
+      if (!auth.isLoggedIn) {
+        widget.onLoggedOut();
+      } else {
+        setState(() {
+          _logoutError = e.toString();
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -827,12 +852,9 @@ class _ProfileTabState extends State<_ProfileTab> {
     return FutureBuilder<Map<String, dynamic>>(
       future: _profileFuture,
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.green,
-            ),
+            child: CircularProgressIndicator(color: AppColors.green),
           );
         }
 
@@ -852,10 +874,7 @@ class _ProfileTabState extends State<_ProfileTab> {
                   const Text(
                     'Belum bisa menampilkan profil.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -880,15 +899,11 @@ class _ProfileTabState extends State<_ProfileTab> {
 
         final profile = snapshot.data!;
 
-        final username =
-            (profile['username'] ?? '').toString();
+        final username = (profile['username'] ?? '').toString();
 
-        final email =
-            (profile['email'] ?? '').toString();
+        final email = (profile['email'] ?? '').toString();
 
-        final initial = username.isEmpty
-            ? '?'
-            : username[0].toUpperCase();
+        final initial = username.isEmpty ? '?' : username[0].toUpperCase();
 
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -916,8 +931,7 @@ class _ProfileTabState extends State<_ProfileTab> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
                           'My Profile',
@@ -930,9 +944,7 @@ class _ProfileTabState extends State<_ProfileTab> {
                         const SizedBox(height: 6),
                         Text(
                           'Welcome back, $username!',
-                          style: const TextStyle(
-                            color: Colors.white,
-                          ),
+                          style: const TextStyle(color: Colors.white),
                         ),
                       ],
                     ),
@@ -941,11 +953,9 @@ class _ProfileTabState extends State<_ProfileTab> {
               ),
             ),
             const SizedBox(height: 16),
-
             _AuthCard(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Account Information',
@@ -956,31 +966,18 @@ class _ProfileTabState extends State<_ProfileTab> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
                   ListTile(
-                    leading: const Icon(
-                      Icons.person_outline,
-                    ),
+                    leading: const Icon(Icons.person_outline),
                     title: const Text('Username'),
                     subtitle: Text(username),
                   ),
-
                   ListTile(
-                    leading: const Icon(
-                      Icons.email_outlined,
-                    ),
+                    leading: const Icon(Icons.email_outlined),
                     title: const Text('Email'),
-                    subtitle: Text(
-                      email.isEmpty
-                          ? 'Belum diisi'
-                          : email,
-                    ),
+                    subtitle: Text(email.isEmpty ? 'Belum diisi' : email),
                   ),
-
                   ListTile(
-                    leading: const Icon(
-                      Icons.verified_outlined,
-                    ),
+                    leading: const Icon(Icons.verified_outlined),
                     title: const Text('Email Status'),
                     subtitle: Text(
                       profile['email_verified'] == true
@@ -988,7 +985,6 @@ class _ProfileTabState extends State<_ProfileTab> {
                           : 'Belum diverifikasi',
                     ),
                   ),
-
                   ListTile(
                     leading: const Icon(Icons.link),
                     title: const Text('Google Account'),
@@ -1002,11 +998,9 @@ class _ProfileTabState extends State<_ProfileTab> {
               ),
             ),
             const SizedBox(height: 12),
-
             _AuthCard(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Account Settings',
@@ -1022,28 +1016,19 @@ class _ProfileTabState extends State<_ProfileTab> {
                     'pada perangkat ini.',
                   ),
                   const SizedBox(height: 20),
-
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed:
-                          _loggingOut ? null : _submitLogout,
+                      onPressed: _loggingOut ? null : _submitLogout,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.orange,
-                        minimumSize:
-                            const Size.fromHeight(52),
+                        minimumSize: const Size.fromHeight(52),
                       ),
                       icon: const Icon(Icons.logout),
-                      label: Text(
-                        _loggingOut
-                            ? 'Memproses...'
-                            : 'Logout',
-                      ),
+                      label: Text(_loggingOut ? 'Memproses...' : 'Logout'),
                     ),
                   ),
-
-                  if (_logoutError != null)
-                    _AuthError(_logoutError!),
+                  if (_logoutError != null) _AuthError(_logoutError!),
                 ],
               ),
             ),

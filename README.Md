@@ -48,11 +48,26 @@ Individu yang ingin memantau asupan nutrisi hariannya melalui aktivitas memasak.
 
 ## 5.1 Autenthication 
 
+Modul Authentication menyediakan fitur autentikasi dan pengelolaan akun pengguna pada aplikasi OlahRasa Mobile. Modul ini memungkinkan pengguna untuk melakukan registrasi, login, melihat profil, serta logout. Proses autentikasi menggunakan token-based authentication melalui Django REST Framework untuk mengintegrasikan aplikasi Flutter dengan backend Django.
 
+**Fitur yang diimplementasikan:**
+- Login menggunakan akun yang telah terdaftar.
+- Registrasi akun baru dengan validasi input dan persetujuan penggunaan data.
+- Menampilkan informasi profil pengguna.
+- Logout untuk mengakhiri status autentikasi pengguna.
+- Pengelolaan status autentikasi menggunakan AuthState dan ChangeNotifier.
+- Pengiriman token autentikasi melalui header Authorization pada HTTP request yang memerlukan autentikasi.
 
+**Pembagian tugas:**
+1. Mengembangkan halaman Login, Register, dan Profile pada Flutter.
+2. Mengintegrasikan modul Authentication dengan REST API Django.
+3. Mengimplementasikan mekanisme token-based authentication.
+4. Mengimplementasikan validasi formulir dan pengelolaan status autentikasi pengguna.
+5. Melakukan pengujian dan debugging terhadap fitur Authentication.
 
+**Integrasi dengan modul lain:**
 
-
+Modul Authentication menyediakan status autentikasi dan token pengguna yang dapat digunakan oleh modul Inventori, Recipe, Voting & Bookmark, serta Tracker & Achievement dalam mengakses fitur dan data yang memerlukan autentikasi pengguna.
 
 ## 5.2 Inventori 
 Modul Inventori menyediakan fitur yang memungkinkan pengguna untuk mencatat isi kulkas mereka. Modul ini memanfaatkan modul Resep agar pengguna bisa mendapatkan rekomendasi resep yang sesuai dengan bahan-bahan yang mereka miliki. Modul ini juga memanfaatkan modul Authentication untuk mendapatkan inventori dari masing-masing user.
@@ -368,7 +383,42 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
 
 
 ## 10. Transparasi Penggunaan AI 
-1. 
+1. NAUFAL KHAIRIY ZULKARNAIN SORMIN (Authentication) :
+
+    **Tools AI yang digunakan:** OpenAI ChatGPT.
+
+    **Strategi penggunaan AI:**
+    - Context-Based Prompting: Memberikan konteks berupa potongan kode, struktur proyek, pesan error, dan kebutuhan modul Authentication agar solusi yang diberikan sesuai dengan kondisi proyek.
+    - Iterative Prompting: Melakukan diskusi dan pengembangan secara bertahap untuk menyesuaikan implementasi dengan kebutuhan aplikasi.
+    - Learning-Oriented Prompting: Meminta penjelasan mengenai konsep autentikasi berbasis token, REST API, HTTP request, dan state management pada Flutter.
+    - Constraint-Based Prompting: Memberikan batasan agar implementasi tetap mengacu pada materi Tutorial PBP serta mempertahankan tampilan dan fitur yang sudah dikembangkan.
+
+    **Bagian yang dibantu AI:**
+    - Menyesuaikan mekanisme autentikasi dari session-based authentication menjadi token-based authentication menggunakan Django REST Framework.
+    - Mengintegrasikan Flutter dengan backend Django melalui HTTP request dan header Authorization.
+    - Memahami penggunaan AuthState dan ChangeNotifier untuk mengelola status autentikasi pengguna.
+    - Menyesuaikan logika pada halaman Login, Register, dan Profile tanpa mengubah desain antarmuka secara keseluruhan.
+    - Menambahkan validasi persetujuan penggunaan data pada proses registrasi.
+    - Membantu menyusun skenario pengujian Authentication menggunakan MockClient serta melakukan debugging terhadap kendala yang ditemukan selama pengujian.
+
+    **Evaluasi keterbatasan AI dan penyesuaian implementasi:**
+
+    Tidak seluruh solusi yang diberikan AI dapat langsung diterapkan karena terdapat perbedaan struktur proyek, mekanisme autentikasi, serta kebutuhan integrasi antarmodul.
+
+    Salah satu kendala yang ditemukan adalah penggunaan session-based authentication yang perlu disesuaikan dengan token-based authentication tanpa mengganggu fitur aplikasi web yang sudah berjalan. Selain itu, terdapat kesalahan dalam pengujian Flutter terkait akses properti obscureText pada TextFormField sehingga pendekatan pengujiannya perlu diperbaiki.
+
+    Solusi yang diberikan AI ditinjau dan disesuaikan kembali dengan struktur proyek, kebutuhan modul, serta implementasi anggota kelompok lainnya.
+
+    **Tujuan penggunaan AI:**
+    - Mendukung proses pembelajaran dan pemahaman konsep autentikasi.
+    - Membantu mengidentifikasi dan menyelesaikan kendala teknis.
+    - Mempermudah integrasi antara Flutter, Django REST Framework, dan modul lainnya.
+    - Meningkatkan kualitas kode dan pengujian aplikasi.
+
+    **Link chat:**
+
+    https://chatgpt.com/share/6b18c68c-a4f8-83ec-897c-abd000945c13
+
 
 2. VELICIA WILLY (Inventori) :
 

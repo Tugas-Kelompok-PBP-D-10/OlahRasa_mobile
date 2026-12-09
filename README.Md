@@ -46,7 +46,7 @@ Individu yang ingin memantau asupan nutrisi hariannya melalui aktivitas memasak.
 
 
 
-## 5.1 Autenthication 
+## 5.1 Authentication 
 
 Modul Authentication menyediakan fitur autentikasi dan pengelolaan akun pengguna pada aplikasi OlahRasa Mobile. Modul ini memungkinkan pengguna untuk melakukan registrasi, login, melihat profil, serta logout. Proses autentikasi menggunakan token-based authentication melalui Django REST Framework untuk mengintegrasikan aplikasi Flutter dengan backend Django.
 

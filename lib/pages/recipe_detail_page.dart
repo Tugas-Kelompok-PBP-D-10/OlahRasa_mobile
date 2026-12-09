@@ -360,21 +360,27 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       ]),
       const SizedBox(height: 18),
       _section('Informasi nutrisi', [
-        if (recipe.nutritionBasis != 'unknown')
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(_nutritionBasisLabel(recipe.nutritionBasis)),
-          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(_nutritionBasisLabel(recipe.nutritionBasis)),
+        ),
         if (recipe.calories == null &&
             recipe.protein == null &&
             recipe.carbohydrates == null &&
-            recipe.fat == null)
+            recipe.fat == null &&
+            recipe.additionalNutrition.isEmpty)
           const Text('Informasi nutrisi belum tersedia.')
         else ...[
-          _detailRow('Kalori', _nutrient(recipe.calories, 'kcal')),
-          _detailRow('Protein', _nutrient(recipe.protein, 'g')),
-          _detailRow('Karbohidrat', _nutrient(recipe.carbohydrates, 'g')),
-          _detailRow('Lemak', _nutrient(recipe.fat, 'g')),
+          if (recipe.calories != null)
+            _detailRow('Kalori', _nutrient(recipe.calories, 'kcal')),
+          if (recipe.protein != null)
+            _detailRow('Protein', _nutrient(recipe.protein, 'g')),
+          if (recipe.carbohydrates != null)
+            _detailRow('Karbohidrat', _nutrient(recipe.carbohydrates, 'g')),
+          if (recipe.fat != null)
+            _detailRow('Lemak', _nutrient(recipe.fat, 'g')),
+          for (final nutrient in recipe.additionalNutrition)
+            _detailRow(nutrient.name, _nutrient(nutrient.value, nutrient.unit)),
         ],
       ]),
       const SizedBox(height: 18),
@@ -568,11 +574,11 @@ class _RecipeImage extends StatelessWidget {
 }
 
 String _minutes(int? value) =>
-    value == null ? 'Belum tersedia' : '\$value menit';
+    value == null ? 'Belum tersedia' : '$value menit';
 
 String _nutrient(double? value, String unit) => value == null
     ? 'Belum tersedia'
-    : '${value == value.truncateToDouble() ? value.toInt() : value.toStringAsFixed(1)} $unit';
+    : '${value == value.truncateToDouble() ? value.toInt() : value.toStringAsFixed(1)}${unit.trim().isEmpty ? '' : ' $unit'}';
 
 String _nutritionBasisLabel(String basis) {
   switch (basis) {
@@ -583,6 +589,6 @@ String _nutritionBasisLabel(String basis) {
     case 'mixed':
       return 'Basis nilai nutrisi berbeda-beda.';
     default:
-      return '';
+      return 'Dasar perhitungan nutrisi belum diketahui; total tidak dihitung.';
   }
 }

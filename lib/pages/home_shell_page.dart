@@ -24,7 +24,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
     BookmarkPage(onRequireLogin: () => _selectPage(5)),
     InventoryPage(),
     TrackerPage(),
-    const Center(child: Text('Halaman Modul Lain (Dummy / Placeholder)')),
     const AuthenticationPage(),
   ];
 
@@ -38,7 +37,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
     AppMenuItem(label: 'Bookmark', icon: Icons.bookmark),
     AppMenuItem(label: 'Inventory', icon: Icons.inventory),
     AppMenuItem(label: 'Tracker', icon: Icons.track_changes),
-    AppMenuItem(label: 'Lainnya', icon: Icons.grid_view),
     AppMenuItem(label: 'Account', icon: Icons.person),
   ];
 

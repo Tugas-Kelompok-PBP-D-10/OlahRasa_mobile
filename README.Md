@@ -82,7 +82,26 @@ Tugas developer:
 2. Memeroleh dan menampilkan data dari backend web di aplikasi mobile.
 
 ## 5.3 Recipe 
+### Modul Recipe
 
+Modul Recipe menyediakan fitur yang memungkinkan pengguna untuk mencari, melihat, dan membagikan resep makanan. Modul ini memungkinkan pengguna mendapatkan informasi resep, termasuk bahan-bahan yang diperlukan, langkah-langkah memasak, serta informasi nutrisi dari setiap resep. Modul ini juga terintegrasi dengan modul Authentication untuk mengidentifikasi pengguna serta mendukung fitur interaksi seperti voting dan bookmark resep.
+
+**Fitur:**
+1. Pencarian dan penampilan daftar resep, termasuk resep dari API eksternal Spoonacular.
+2. Penampilan detail resep yang mencakup gambar, daftar bahan, langkah-langkah memasak, dan informasi nutrisi.
+3. Penambahan dan pengiriman resep oleh pengguna melalui form submission.
+4. Fitur voting untuk memberikan penilaian terhadap resep.
+5. Fitur bookmark untuk menyimpan resep favorit pengguna.
+6. Integrasi dengan modul Tracker untuk mencatat aktivitas memasak resep.
+
+**Tugas developer:**
+1. Mengimplementasikan Django REST API pada backend web (models, serializers, views, dan urls) untuk mengelola data resep serta mendukung request yang diperlukan.
+2. Mengintegrasikan API eksternal Spoonacular untuk memperoleh data resep dan informasi nutrisi.
+3. Mengimplementasikan fitur pencarian, pengambilan detail, dan pengiriman resep pada backend.
+4. Mengintegrasikan modul Authentication untuk mendukung fitur voting, bookmark, dan pengiriman resep oleh pengguna.
+5. Memperoleh dan menampilkan data resep dari backend web pada aplikasi mobile (Flutter).
+6. Mengimplementasikan fitur voting dan bookmark pada aplikasi mobile.
+7. Mengintegrasikan aktivitas penyelesaian memasak resep dengan modul Tracker.
 
 
 ## 5.4 Voting n Bookmark 
@@ -439,7 +458,105 @@ Seluruh modul dapat digunakan secara terintegrasi, pemeriksaan kode berhasil dij
     - Integrasi dengan Authentication dan Recipe: https://gemini.google.com/share/d/1eG0wuDg_Oi_xEbXGfKY1GhLE7sP6h0Sp?usp=sharing
     - Refactor code: https://gemini.google.com/share/d/1dPcgheg-8TC0gextaNPzcl7_Mim8DsKa?usp=sharing
 
-3. 
+3. Mohammad Zaky Prastio (Recipe) : 
+### Tools AI yang Digunakan
+
+Dalam pengembangan modul Recipe pada aplikasi OlahRasa, saya menggunakan **OpenAI ChatGPT, OpenAI Codex, dan Gemini** sebagai alat bantu pembelajaran dan pengembangan perangkat lunak.
+
+Ketiga AI tersebut digunakan untuk membantu berbagai tahapan pengembangan, mulai dari memahami konsep pemrograman, menyusun strategi implementasi, menghasilkan kode program, integrasi frontend dan backend, debugging, refactoring, hingga penyusunan dokumentasi.
+
+**OpenAI ChatGPT** digunakan untuk membantu memahami konsep teknis, berdiskusi mengenai solusi implementasi, menyusun prompt untuk proses pengembangan, menganalisis permasalahan, serta membantu penyusunan dokumentasi.
+
+**OpenAI Codex** digunakan sebagai alat bantu implementasi kode secara langsung (*AI-assisted coding / vibe coding*). Codex membantu mengembangkan dan menyesuaikan kode pada repository proyek, baik pada backend Django maupun aplikasi mobile Flutter. Penggunaannya mencakup implementasi fitur, integrasi API, debugging, refactoring, serta pemeriksaan perubahan kode.
+
+**Claude** digunakan sebagai alat bantu pembelajaran dan diskusi teknis, terutama untuk memperoleh penjelasan mengenai konsep pemrograman, menganalisis potongan kode, serta mempertimbangkan alternatif solusi selama pengembangan.
+
+AI juga digunakan untuk membantu memahami dan menerapkan materi Tutorial Pemrograman Berbasis Platform (PBP), khususnya Django, Django REST Framework, Flutter, Dart, REST API, autentikasi, serta integrasi antarmodul.
+
+### Strategi Prompting
+
+Strategi prompting yang saya gunakan meliputi:
+
+- **Context-Based Prompting:** Memberikan konteks berupa struktur direktori proyek, kode program yang sudah tersedia, rancangan UI/UX dari Figma, respons API, dokumentasi, dan pesan error agar solusi yang diberikan sesuai dengan kondisi proyek.
+- **Iterative Prompting:** Melakukan pengembangan secara bertahap dengan memberikan instruksi lanjutan berdasarkan hasil implementasi, pengujian, dan evaluasi sebelumnya.
+- **Task Decomposition:** Membagi pengembangan modul Recipe menjadi beberapa bagian, seperti implementasi model, serializer, views, URLs, integrasi REST API, pengembangan UI Flutter, serta integrasi antarmodul.
+- **Constraint-Based Prompting:** Memberikan batasan agar implementasi mengikuti kebutuhan tugas dan struktur proyek yang sudah ada, tidak mengubah modul milik anggota kelompok lain, tidak menambahkan file atau dependency yang tidak diperlukan, serta mempertahankan fitur yang sudah berfungsi.
+- **Vibe Coding / AI-Assisted Coding:** Menggunakan Codex untuk membantu menghasilkan dan mengimplementasikan kode berdasarkan instruksi dan kebutuhan fitur. Proses dilakukan secara iteratif dengan meninjau hasil perubahan, memberikan instruksi perbaikan, dan menyesuaikan implementasi dengan kondisi repository.
+- **Debugging-Oriented Prompting:** Menyertakan pesan error, hasil `flutter analyze`, output terminal, respons backend, serta kendala integrasi agar AI dapat membantu mengidentifikasi kemungkinan penyebab masalah dan memberikan solusi.
+- **Learning-Oriented Prompting:** Meminta penjelasan mengenai fungsi kode, alur komunikasi data, serta alasan penggunaan pendekatan tertentu agar tetap memahami implementasi yang dikembangkan.
+
+### Contoh Prompt yang Digunakan
+
+Berikut merupakan beberapa contoh prompt yang diparafrasakan dari proses pengembangan:
+
+- "Bantu implementasikan fitur Recipe pada backend Django REST Framework berdasarkan struktur proyek yang sudah tersedia."
+- "Bantu integrasikan API Spoonacular agar pengguna dapat mencari dan melihat resep dari sumber eksternal."
+- "Implementasikan fitur pencarian dan detail resep menggunakan data aktual dari backend, bukan data dummy."
+- "Bantu implementasikan form submission agar pengguna dapat mengirimkan resep baru."
+- "Bantu integrasikan fitur voting dan bookmark dengan Authentication agar setiap interaksi tercatat berdasarkan pengguna yang sedang login."
+- "Bantu mengintegrasikan API Recipe Django dengan aplikasi Flutter, termasuk model data, parsing JSON, dan pengelolaan token autentikasi."
+- "Implementasikan halaman daftar resep dan detail resep Flutter sesuai rancangan UI/UX dari Figma."
+- "Periksa dan perbaiki masalah gambar resep yang tidak muncul pada aplikasi mobile tanpa mengubah implementasi backend yang sudah berjalan."
+- "Bantu integrasikan fitur Complete Cooking dengan modul Tracker agar aktivitas memasak resep dapat tercatat."
+- "Periksa perubahan kode yang sudah dilakukan dan pastikan tidak mengubah file atau fitur milik anggota kelompok lain."
+- "Lakukan pemeriksaan terhadap implementasi yang sudah ada dan perbaiki hanya bagian yang bermasalah tanpa menambahkan file atau dependency yang tidak diperlukan."
+
+### Bagian Pengembangan yang Mendapat Bantuan AI
+
+**Django Backend:** Membantu implementasi dan penyesuaian model, serializer, views, URLs, serta REST API untuk pengelolaan data resep.
+
+**Spoonacular Integration:** Membantu integrasi API eksternal Spoonacular untuk pencarian resep, pengambilan detail resep, informasi bahan, gambar, dan informasi nutrisi.
+
+**Recipe Submission:** Membantu implementasi form pengiriman resep oleh pengguna, validasi data, serta proses penyimpanan resep ke backend.
+
+**Recipe Listing & Detail:** Membantu implementasi pengambilan dan penampilan daftar resep serta halaman detail yang mencakup gambar, bahan-bahan, langkah memasak, dan informasi nutrisi.
+
+**Voting & Bookmark Integration:** Membantu integrasi fitur voting dan bookmark dengan sistem Authentication, termasuk pengiriman request dan pembaruan status interaksi pengguna.
+
+**Flutter Integration:** Membantu implementasi model data Dart, service API, parsing JSON, pengelolaan respons backend, serta integrasi data resep pada aplikasi mobile.
+
+**UI/UX Implementation:** Membantu implementasi halaman Recipe pada Flutter berdasarkan rancangan Figma, termasuk komponen tampilan, reusable widget, loading state, empty state, dan error handling.
+
+**Recipe Image Handling:** Membantu debugging dan penyesuaian mekanisme pengambilan gambar resep agar gambar dapat ditampilkan secara konsisten pada daftar maupun halaman detail.
+
+**Tracker Integration:** Membantu integrasi fitur Complete Cooking agar penyelesaian aktivitas memasak resep dapat diteruskan ke modul Tracker.
+
+**Authentication Integration:** Membantu integrasi token autentikasi agar fitur yang membutuhkan identitas pengguna dapat berjalan sesuai dengan akun yang sedang login.
+
+**Git & GitHub:** Membantu memahami pengelolaan branch, sinkronisasi repository,serta penyelesaian kendala integrasi kode dengan anggota kelompok lain.
+
+**Dokumentasi:** Membantu penyusunan README dan dokumentasi teknis terkait fitur, struktur implementasi, serta kontribusi pengembangan modul Recipe.
+
+### Kontribusi Pribadi dan Proses Verifikasi
+
+Meskipun menggunakan bantuan AI dalam proses pengembangan, saya tetap terlibat secara aktif dalam menentukan kebutuhan fitur, menyusun instruksi implementasi, meninjau kode yang dihasilkan, menyesuaikan implementasi dengan struktur proyek, serta melakukan pengujian.
+
+Kontribusi pribadi saya meliputi:
+
+- Menentukan kebutuhan dan prioritas pengembangan modul Recipe.
+- Menyediakan konteks berupa struktur proyek, kode program, rancangan UI/UX, dan dokumentasi sebagai dasar implementasi.
+- Menyusun prompt dan instruksi untuk membantu proses pengembangan menggunakan AI.
+- Menggunakan Codex untuk membantu implementasi dan penyesuaian kode pada repository proyek.
+- Meninjau dan menyesuaikan kode yang dihasilkan AI agar sesuai dengan kebutuhan proyek.
+- Menjalankan backend dan frontend secara lokal untuk memeriksa hasil implementasi.
+- Melakukan pengujian fitur serta debugging berdasarkan hasil pengujian aktual.
+- Mengidentifikasi dan memperbaiki permasalahan integrasi API, autentikasi, dan penampilan data.
+- Mengelola perubahan kode serta melakukan sinkronisasi dengan repository kelompok.
+- Memastikan perubahan pada modul Recipe tidak mengganggu implementasi modul anggota kelompok lainnya.
+### Pernyataan Penggunaan AI
+
+Penggunaan AI dalam pengembangan modul Recipe mencakup proses konsultasi, pembelajaran, penyusunan solusi teknis, hingga bantuan implementasi kode program *vibe coding*.
+
+AI digunakan untuk membantu menghasilkan kode berdasarkan instruksi dan kebutuhan fitur yang diberikan, mempercepat proses pengembangan, serta membantu mengatasi kendala teknis selama implementasi. Penggunaan Codex secara khusus membantu proses pengerjaan kode secara langsung pada repository, sedangkan ChatGPT dan Gemini membantu proses diskusi, pemahaman konsep, penyusunan strategi, serta evaluasi solusi teknis.
+
+Namun, kode dan solusi yang dihasilkan AI tetap memerlukan peninjauan, penyesuaian, integrasi, dan pengujian sebelum digunakan dalam proyek.
+
+Saya bertanggung jawab atas proses pengembangan, pemilihan solusi, penyesuaian implementasi, integrasi antarmodul, serta verifikasi hasil akhir dari kode yang digunakan dalam modul Recipe pada proyek OlahRasa.
+
+### Link AI Chatbot
+
+1. **ChatGPT:** https://chatgpt.com/share/6b1900bc-70e8-83ec-8099-c01c6d242670 , 
+2. **Gemini:** https://share.gemini.google/Mc1WVORdeStn
 
 4. Narendra Rama Prawira (Voting & Bookmark) : 
 

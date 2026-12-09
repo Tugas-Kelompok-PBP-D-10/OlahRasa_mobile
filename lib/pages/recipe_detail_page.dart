@@ -69,6 +69,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   int _cookingCount = 0;
   String? _lastTrackerMessage;
 
+  bool get _supportsVotingAndBookmark => !widget.isSpoonacularSearchResult;
+
   @override
   void initState() {
     super.initState();
@@ -93,19 +95,11 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       var votes = const VoteSummary(score: 0);
       var bookmarked = false;
 
-      if (!widget.external) {
+      if (_supportsVotingAndBookmark) {
         try {
           votes = await _votingApi.fetchVoteSummary(widget.recipeId);
         } on VotingException {
           // Voting availability should not prevent reading recipe data.
-        }
-        try {
-          final interaction = await _recipeApi.fetchInteractions(
-            widget.recipeId,
-          );
-          cookingCount = (interaction['cooking_count'] as num?)?.toInt() ?? 0;
-        } on DjangoApiException {
-          // Recipe details remain usable if the interaction route is unavailable.
         }
         if (AuthState.instance.isLoggedIn) {
           try {
@@ -113,6 +107,17 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           } on VotingException {
             // Server session, not a local flag, decides whether the action is allowed.
           }
+        }
+      }
+
+      if (!widget.external) {
+        try {
+          final interaction = await _recipeApi.fetchInteractions(
+            widget.recipeId,
+          );
+          cookingCount = (interaction['cooking_count'] as num?)?.toInt() ?? 0;
+        } on DjangoApiException {
+          // Recipe details remain usable if the interaction route is unavailable.
         }
       }
 
@@ -160,7 +165,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   Future<void> _vote(int value) async {
-    if (_voteBusy || widget.external) return;
+    if (_voteBusy || !_supportsVotingAndBookmark) return;
     setState(() => _voteBusy = true);
     try {
       final summary = await _votingApi.vote(widget.recipeId, value);
@@ -180,7 +185,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   Future<void> _toggleBookmark() async {
-    if (_bookmarkBusy || widget.external) return;
+    if (_bookmarkBusy || !_supportsVotingAndBookmark) return;
     setState(() => _bookmarkBusy = true);
     try {
       final saved = await _votingApi.toggleBookmark(widget.recipeId);
@@ -218,7 +223,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       if (!mounted) return;
       setState(() {
         _cookingCount =
-            (response['cooking_count'] as num?)?.toInt() ?? _cookingCount + 1;
+            (response['cooking_count'] as num?)?.toInt() ?? _cookingCount;
         _confirmedCooking = false;
         _lastTrackerMessage = response['tracker_message']?.toString();
       });
@@ -314,7 +319,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           padding: EdgeInsets.only(top: 6),
           child: Text('Resep ini sudah tidak diterbitkan.'),
         ),
-      if (!recipe.isExternal) ...[
+      if (_supportsVotingAndBookmark) ...[
         const SizedBox(height: 12),
         Row(
           children: [
@@ -355,21 +360,27 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       ]),
       const SizedBox(height: 18),
       _section('Informasi nutrisi', [
-        if (recipe.nutritionBasis != 'unknown')
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(_nutritionBasisLabel(recipe.nutritionBasis)),
-          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(_nutritionBasisLabel(recipe.nutritionBasis)),
+        ),
         if (recipe.calories == null &&
             recipe.protein == null &&
             recipe.carbohydrates == null &&
-            recipe.fat == null)
+            recipe.fat == null &&
+            recipe.additionalNutrition.isEmpty)
           const Text('Informasi nutrisi belum tersedia.')
         else ...[
-          _detailRow('Kalori', _nutrient(recipe.calories, 'kcal')),
-          _detailRow('Protein', _nutrient(recipe.protein, 'g')),
-          _detailRow('Karbohidrat', _nutrient(recipe.carbohydrates, 'g')),
-          _detailRow('Lemak', _nutrient(recipe.fat, 'g')),
+          if (recipe.calories != null)
+            _detailRow('Kalori', _nutrient(recipe.calories, 'kcal')),
+          if (recipe.protein != null)
+            _detailRow('Protein', _nutrient(recipe.protein, 'g')),
+          if (recipe.carbohydrates != null)
+            _detailRow('Karbohidrat', _nutrient(recipe.carbohydrates, 'g')),
+          if (recipe.fat != null)
+            _detailRow('Lemak', _nutrient(recipe.fat, 'g')),
+          for (final nutrient in recipe.additionalNutrition)
+            _detailRow(nutrient.name, _nutrient(nutrient.value, nutrient.unit)),
         ],
       ]),
       const SizedBox(height: 18),
@@ -431,7 +442,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       children: [
         Text(
           _cookingCount > 0
-              ? 'Sudah dicatat dimasak \$_cookingCount kali.'
+              ? 'Sudah dicatat dimasak $_cookingCount kali.'
               : 'Sudah mencoba resep ini?',
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -563,11 +574,11 @@ class _RecipeImage extends StatelessWidget {
 }
 
 String _minutes(int? value) =>
-    value == null ? 'Belum tersedia' : '\$value menit';
+    value == null ? 'Belum tersedia' : '$value menit';
 
 String _nutrient(double? value, String unit) => value == null
     ? 'Belum tersedia'
-    : '${value == value.truncateToDouble() ? value.toInt() : value.toStringAsFixed(1)} $unit';
+    : '${value == value.truncateToDouble() ? value.toInt() : value.toStringAsFixed(1)}${unit.trim().isEmpty ? '' : ' $unit'}';
 
 String _nutritionBasisLabel(String basis) {
   switch (basis) {
@@ -578,6 +589,6 @@ String _nutritionBasisLabel(String basis) {
     case 'mixed':
       return 'Basis nilai nutrisi berbeda-beda.';
     default:
-      return '';
+      return 'Dasar perhitungan nutrisi belum diketahui; total tidak dihitung.';
   }
 }

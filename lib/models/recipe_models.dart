@@ -16,6 +16,7 @@ class Recipe {
     this.carbohydrates,
     this.fat,
     this.nutritionBasis = 'unknown',
+    this.additionalNutrition = const [],
     this.ingredients = const [],
     this.instructions = const [],
     this.isExternal = false,
@@ -38,6 +39,7 @@ class Recipe {
   final double? carbohydrates;
   final double? fat;
   final String nutritionBasis;
+  final List<RecipeNutrient> additionalNutrition;
   final List<RecipeIngredient> ingredients;
   final List<String> instructions;
   final bool isExternal;
@@ -77,6 +79,9 @@ class Recipe {
       nutritionBasis: _firstString(json, const [
         'nutrition_basis',
       ], fallback: 'unknown'),
+      additionalNutrition: _parseAdditionalNutrition(
+        json['additional_nutrition'],
+      ),
       ingredients: _parseIngredients(ingredientsValue),
       instructions: _parseInstructions(instructionsValue),
       isExternal: json['source_type'] == 'spoonacular',
@@ -143,6 +148,8 @@ class Recipe {
       'carbohydrates': nutrient('carbohydrates'),
       'fat': nutrient('fat'),
       'nutrition_basis': nutrition['basis'] ?? 'unknown',
+      'additional_nutrition':
+          nutrition['additional'] ?? recipeJson['additional_nutrition'],
       'ingredients': payload['ingredients'] ?? recipeJson['ingredients'],
       'instructions': payload['instructions'] ?? recipeJson['instructions'],
     }, baseUrl: baseUrl);
@@ -164,6 +171,7 @@ class Recipe {
       carbohydrates: base.carbohydrates,
       fat: base.fat,
       nutritionBasis: base.nutritionBasis,
+      additionalNutrition: base.additionalNutrition,
       ingredients: base.ingredients,
       instructions: base.instructions,
       isExternal: external || base.sourceType == 'spoonacular',
@@ -215,6 +223,18 @@ class RecipeIngredient {
   }
 }
 
+class RecipeNutrient {
+  const RecipeNutrient({
+    required this.name,
+    required this.value,
+    this.unit = '',
+  });
+
+  final String name;
+  final double value;
+  final String unit;
+}
+
 class SpoonacularSearchPage {
   const SpoonacularSearchPage({
     required this.recipes,
@@ -233,6 +253,53 @@ List<RecipeIngredient> _parseIngredients(Object? value) {
       .map(RecipeIngredient.fromJson)
       .where((ingredient) => ingredient.name.isNotEmpty)
       .toList();
+}
+
+List<RecipeNutrient> _parseAdditionalNutrition(Object? value) {
+  if (value is List) {
+    return value
+        .whereType<Map>()
+        .map((raw) {
+          final data = Map<String, dynamic>.from(raw);
+          final amount = data['value'] ?? data['amount'];
+          final parsedAmount = amount is num
+              ? amount.toDouble()
+              : double.tryParse('$amount');
+          return parsedAmount == null
+              ? null
+              : RecipeNutrient(
+                  name: _firstString(data, const ['name'], fallback: 'Nutrisi'),
+                  value: parsedAmount,
+                  unit: _firstString(data, const ['unit']),
+                );
+        })
+        .whereType<RecipeNutrient>()
+        .toList();
+  }
+
+  if (value is Map) {
+    return value.entries
+        .map((entry) {
+          final data = entry.value is Map
+              ? Map<String, dynamic>.from(entry.value as Map)
+              : <String, dynamic>{'value': entry.value};
+          final amount = data['value'] ?? data['amount'];
+          final parsedAmount = amount is num
+              ? amount.toDouble()
+              : double.tryParse('$amount');
+          return parsedAmount == null
+              ? null
+              : RecipeNutrient(
+                  name: entry.key.toString(),
+                  value: parsedAmount,
+                  unit: _firstString(data, const ['unit']),
+                );
+        })
+        .whereType<RecipeNutrient>()
+        .toList();
+  }
+
+  return const [];
 }
 
 List<String> _parseInstructions(Object? value) {

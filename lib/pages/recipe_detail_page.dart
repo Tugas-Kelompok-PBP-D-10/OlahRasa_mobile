@@ -69,6 +69,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   int _cookingCount = 0;
   String? _lastTrackerMessage;
 
+  bool get _supportsVotingAndBookmark => !widget.isSpoonacularSearchResult;
+
   @override
   void initState() {
     super.initState();
@@ -93,19 +95,11 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       var votes = const VoteSummary(score: 0);
       var bookmarked = false;
 
-      if (!widget.external) {
+      if (_supportsVotingAndBookmark) {
         try {
           votes = await _votingApi.fetchVoteSummary(widget.recipeId);
         } on VotingException {
           // Voting availability should not prevent reading recipe data.
-        }
-        try {
-          final interaction = await _recipeApi.fetchInteractions(
-            widget.recipeId,
-          );
-          cookingCount = (interaction['cooking_count'] as num?)?.toInt() ?? 0;
-        } on DjangoApiException {
-          // Recipe details remain usable if the interaction route is unavailable.
         }
         if (AuthState.instance.isLoggedIn) {
           try {
@@ -113,6 +107,17 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           } on VotingException {
             // Server session, not a local flag, decides whether the action is allowed.
           }
+        }
+      }
+
+      if (!widget.external) {
+        try {
+          final interaction = await _recipeApi.fetchInteractions(
+            widget.recipeId,
+          );
+          cookingCount = (interaction['cooking_count'] as num?)?.toInt() ?? 0;
+        } on DjangoApiException {
+          // Recipe details remain usable if the interaction route is unavailable.
         }
       }
 
@@ -160,7 +165,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   Future<void> _vote(int value) async {
-    if (_voteBusy || widget.external) return;
+    if (_voteBusy || !_supportsVotingAndBookmark) return;
     setState(() => _voteBusy = true);
     try {
       final summary = await _votingApi.vote(widget.recipeId, value);
@@ -180,7 +185,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   Future<void> _toggleBookmark() async {
-    if (_bookmarkBusy || widget.external) return;
+    if (_bookmarkBusy || !_supportsVotingAndBookmark) return;
     setState(() => _bookmarkBusy = true);
     try {
       final saved = await _votingApi.toggleBookmark(widget.recipeId);
@@ -314,7 +319,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           padding: EdgeInsets.only(top: 6),
           child: Text('Resep ini sudah tidak diterbitkan.'),
         ),
-      if (!recipe.isExternal) ...[
+      if (_supportsVotingAndBookmark) ...[
         const SizedBox(height: 12),
         Row(
           children: [

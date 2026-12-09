@@ -223,7 +223,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       if (!mounted) return;
       setState(() {
         _cookingCount =
-            (response['cooking_count'] as num?)?.toInt() ?? _cookingCount + 1;
+            (response['cooking_count'] as num?)?.toInt() ?? _cookingCount;
         _confirmedCooking = false;
         _lastTrackerMessage = response['tracker_message']?.toString();
       });
@@ -442,7 +442,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       children: [
         Text(
           _cookingCount > 0
-              ? 'Sudah dicatat dimasak \$_cookingCount kali.'
+              ? 'Sudah dicatat dimasak $_cookingCount kali.'
               : 'Sudah mencoba resep ini?',
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
